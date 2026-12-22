@@ -200,6 +200,26 @@ SPI-Flashが無ければmicroSDを探す
 
 [![ありがとう Spresense](img/videoThumb.svg)](https://vimeo.com/1256965043)
 
+160
+
+[![160](https://i.vimeocdn.com/video/2240797076-8f98f3ae5abc76880b6c751d35dd50ed49b2695537d9162d6d94f632193ba90c-d_640x360?region=us)](https://vimeo.com/1257340803)
+
+240
+
+[![240](https://i.vimeocdn.com/video/2240797232-d188644edcafd7a2002bec74075f1e5e5c54385b44dc8c6ab25326c71c1864e8-d_640x360?region=us)](https://vimeo.com/1257340801)
+
+320
+
+[![320](https://i.vimeocdn.com/video/2240797206-fcd7d7d0e813248b1997d44672642d59bf7134a4009de46d2c1ee4486fa28af6-d_640x360?region=us)](https://vimeo.com/1257340804)
+
+320(Bad Apple)
+
+[![320(Bad Apple)](https://i.vimeocdn.com/video/2240797290-5fc2459520e0f200553bd3376e6a959b30ff9d9b222d3d8e1a504a539b9fb521-d_640x360?region=us)](https://vimeo.com/1257340841)
+
+320(映画トレーラー風）
+
+[![320(映画トレーラー風）](https://i.vimeocdn.com/video/2240797321-bd83806fff0ebd5ea530f6d74dc210fb4a113eb4e9b1e59eaff9e6bf9f943963-d_640x360?region=us)](https://vimeo.com/1257340802)
+
 # 使い方
 
 **Tools > Memory > 1152 Kbyte にする**
