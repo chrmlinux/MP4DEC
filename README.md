@@ -300,6 +300,18 @@ fpsと解像度が出る
 | `mp4_dec_installer/` | MP4DECをSD / SPI-Flashへ入れる |
 | `makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み) |
 
+## Tears of Steel 12分
+
+Tears of Steel 12分を
+320x134で再生した
+14.9 fps
+
+Tears of Steel
+http://mango.blender.org/
+
+Blender Foundation
+CC BY
+
 # さいごに
 SONYさんから 是非ソースを 
 と言われるまで
