@@ -231,7 +231,8 @@ SPI-Flashが無ければmicroSDを探す
 - B-Stem4CM01Display (ILI9341)
   配線は拡張ボード標準SPI配置
   (D13=SCK、D12=MISO、D11=MOSI、D10=CS、D9=DC、D8=RESET)
-- Arduino IDE、ライブラリはLovyanGFX
+- Arduino IDE、ライブラリは要らない
+  液晶は自作ILI9341 SPI直接＋DMA
 - 変換にffmpeg / ffprobe (PATHに入れる)
 
 ## 動画を作る
@@ -255,14 +256,15 @@ py makeBaselineMp4.py in.mp4 sample.mp4
 それ以外は拾わない
 再生時幅はファイル名ではなくmp4中身から読む
 
-## MP4DECとMP3DECを入れる
+## MP4DECとILI9341とMP3DECを入れる
 
-どちらも `BIN/` に入れる
+どれも `BIN/` に入れる
 置き場所はmicroSD (`/mnt/sd0/BIN`) でも
 SPI-Flash (`/mnt/spif/BIN`) でもいい
 
-`MP4DEC` は初回だけ
+`MP4DEC` と `ILI9341` は初回だけ
 `mp4_dec_installer/mp4_dec_installer.ino` を焼いて
+両方まとめて入れる
 シリアルモニタ (115200) で
 `1` (SD Card) か `2` (SPI-Flash) を入力して
 `Done. verify=OK` を確認する
@@ -277,7 +279,8 @@ SPI-FlashかmicroSDへ入れる
 
 `spreMp4Player.ino` を焼く
 シリアルモニタ (115200) で起動表示と
-`MP4DEC loaded .../BIN/MP4DEC ...` を確認する
+`MP4DEC loaded .../BIN/MP4DEC ...` と
+`ILI9341 loaded .../BIN/ILI9341 ...` を確認する
 
 SDルート `sample.*.mp4` を一覧表示して
 既定で `sample.mp4` (無ければ先頭) を再生する
@@ -294,11 +297,88 @@ fpsと解像度が出る
 
 | ファイル | 役割 |
 |---|---|
-| `spreMp4Player.ino` | 本体 |
-| `ili9341Lcd.hpp` | 液晶 (LovyanGFX、ILI9341) |
-| `mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |
-| `mp4_dec_installer/` | MP4DECをSD / SPI-Flashへ入れる |
-| `makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み) |
+| `spreMp4Player.ino` | 本体 (setupとloopだけ) |
+| `player.hpp` | プレイヤー本体全部 |
+| `makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
+| `mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
+| `mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |
+| `mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341入口と読み込み |
+| `mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DECバイナリ (テキスト形式) |
+| `mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341バイナリ (テキスト形式、自作SPI直接＋DMA) |
+
+## 画面もBINで ILI9341
+
+デコーダーだけぢゃない
+
+画面も別ファイルにした
+
+`BIN/ILI9341`
+
+CYDもSpresenseも液晶はILI9341だから
+
+抽象化してSCRNなんて名前にしない
+
+本物の名前で `ILI9341`
+
+プレイヤーは薄くして
+
+デコーダーは `BIN/MP4DEC`
+
+画面は `BIN/ILI9341`
+
+どちらもBINから読み込む
+
+installerは両方まとめて入れる
+
+## ABIは約束
+
+ABIはプレイヤーとBINの中身が交わす約束
+
+関数の⼀覧と引数の形
+
+CYDとSpresenseで約束を同じにすれば
+
+プレイヤーは同じで
+
+BINの中身だけ基板ごとに替える
+
+MP4DECにもABIがあって
+
+ILI9341にもABIがある
+
+ILI9341側はinit、画面寸法、ストリップ描画
+
+fillRect、カラーバー、extractingダイアログ
+
+文字、fps表示
+
+versionも持ってる
+
+約束が合わなければ読み込まない
+
+## 実機で確認した事
+
+ver103まで進んだ
+
+`BIN/ILI9341` 読み込み成立
+
+160 / 240 / 320のファイル切り替え
+
+320x240は全画面で再生
+
+299x224へ縮めたりしない
+
+画角も大きさも変えない
+
+再生バーとfpsは映像へ重ねる
+
+ちらつきも直して実機OK
+
+CYD移植はver2まで作ったけど
+
+実機未確認、音は8kHz monoまで落とす形
+
+出来てるなんてまだ言わない
 
 ## Tears of Steel 12分
 

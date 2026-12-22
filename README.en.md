@@ -62,7 +62,29 @@ without a display. The output is pictures already decoded on the
 Spresense side, not the MP4 stream itself, so the decoded pictures
 can also be fed to streaming.
 
-### 3.3 Audio extraction
+### 3.3 Display as BIN/ILI9341 and the ABI
+
+The display is also a separate file, `BIN/ILI9341`. Both CYD and
+Spresense use an ILI9341 panel, so the file is named ILI9341 rather
+than an abstract screen name. The player stays thin: the decoder is
+loaded from `BIN/MP4DEC` and the display from `BIN/ILI9341`, and the
+installer installs both.
+
+The ABI is the agreement between the player and the contents of a
+BIN file: the list of functions and the shape of their arguments.
+With the same agreement on CYD and Spresense, the player stays the
+same and only the BIN contents change per board. MP4DEC has an ABI
+and ILI9341 has an ABI; the ILI9341 side covers init, panel size,
+strip drawing, fillRect, color bars, the extracting dialog, text,
+and fps display, and carries a version.
+
+On real hardware (ver103), `BIN/ILI9341` loading, 160/240/320 file
+switching, and full-screen 320x240 playback (not shrunk to 299x224;
+play bar and fps are overlaid) were confirmed, including the
+flicker fix. A CYD port (ver2, audio down to 8 kHz mono) exists but
+is not yet confirmed on real hardware.
+
+### 3.4 Audio extraction
 
 Figure 1 shows the overall structure, and Figure 2 shows the MP3 extraction flow.
 
@@ -119,7 +141,7 @@ Requirements and operation:
 - B-Stem 4CM01 Display (ILI9341), standard SPI wiring on the
   extension board (D13=SCK, D12=MISO, D11=MOSI, D10=CS, D9=DC,
   D8=RESET)
-- Arduino IDE, LovyanGFX library
+- Arduino IDE; no display library (self-made ILI9341 SPI-direct + DMA)
 - ffmpeg / ffprobe for conversion
 - Tools > Memory set to 1152 Kbyte; at 1536 Kbyte no tile remains
   for Audio and there is no sound
@@ -133,7 +155,7 @@ microSD root as `sample.mp4` or `sample.*.mp4`; other names are
 not picked up. Playback width is read from the MP4 contents, not
 from the file name.
 
-MP4DEC is installed once by flashing
+MP4DEC and ILI9341 are installed once by flashing
 `mp4_dec_installer/mp4_dec_installer.ino` and entering `1`
 (SD Card) or `2` (SPI-Flash) on the serial monitor (115200),
 confirming `Done. verify=OK`. MP3DEC is Sony's and is not bundled;
@@ -149,11 +171,14 @@ shows frame rate and resolution at the lower left, e.g.
 
 | File | Role |
 |---|---|
-| `spreMp4Player.ino` | Player |
-| `ili9341Lcd.hpp` | Display (LovyanGFX, ILI9341) |
-| `mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
-| `mp4_dec_installer/` | Installs MP4DEC to SD / SPI-Flash |
-| `makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out) |
+| `spreMp4Player.ino` | Player (setup and loop only) |
+| `player.hpp` | Player body |
+| `makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out, CYD 8 kHz mono option) |
+| `mp4_dec_installer/mp4_dec_installer.ino` | Installs MP4DEC and ILI9341 to SD / SPI-Flash |
+| `mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
+| `mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341 entry point and loader |
+| `mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DEC binary (text form) |
+| `mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341 binary (text form, self-made SPI-direct + DMA) |
 
 ## 5. Evaluation
 
