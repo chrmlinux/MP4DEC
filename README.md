@@ -1,3 +1,5 @@
+![ありがとう Spresense](img/videoThumb.svg)
+
 ![リナちゃん](https://chrmlinux.github.io/linaLog/assets/rina-chan.png)
 
 # spreMp4Player
