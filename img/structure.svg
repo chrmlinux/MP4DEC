@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="sans-serif">
 <rect width="960" height="420" fill="#fff"/>
-<text x="480" y="36" font-size="26" font-weight="bold" text-anchor="middle">spreMp4Player の中身</text>
+<text x="480" y="36" font-size="26" font-weight="bold" text-anchor="middle">Inside spreMp4Player</text>
 <g font-size="19" text-anchor="middle">
 <rect x="30" y="150" width="150" height="110" rx="12" fill="#ffe9a8" stroke="#333"/><text x="105" y="195">microSD</text><text x="105" y="225">sample.mp4</text>
 <rect x="250" y="150" width="180" height="110" rx="12" fill="#cdeffd" stroke="#333"/><text x="340" y="190">MP4DEC</text><text x="340" y="218" font-size="16">mp4Parser</text><text x="340" y="242" font-size="16">linaH264</text>
-<rect x="500" y="60" width="190" height="90" rx="12" fill="#d9f7c4" stroke="#333"/><text x="595" y="98">デコード済みの絵</text><text x="595" y="126" font-size="16">RGB565</text>
-<rect x="760" y="60" width="170" height="90" rx="12" fill="#ffd6e7" stroke="#333"/><text x="845" y="98">液晶</text><text x="845" y="126" font-size="16">ILI9341 320x240</text>
-<rect x="500" y="250" width="190" height="90" rx="12" fill="#ffe3c2" stroke="#333"/><text x="595" y="288">MP3抽出</text><text x="595" y="316" font-size="16">スケッチ側</text>
-<rect x="760" y="250" width="170" height="90" rx="12" fill="#e6dcff" stroke="#333"/><text x="845" y="288">MP3DEC → 音</text><text x="845" y="316" font-size="16">AudioClass</text>
+<rect x="500" y="60" width="190" height="90" rx="12" fill="#d9f7c4" stroke="#333"/><text x="595" y="98">Decoded frames</text><text x="595" y="126" font-size="16">RGB565</text>
+<rect x="760" y="60" width="170" height="90" rx="12" fill="#ffd6e7" stroke="#333"/><text x="845" y="98">LCD</text><text x="845" y="126" font-size="16">ILI9341 320x240</text>
+<rect x="500" y="250" width="190" height="90" rx="12" fill="#ffe3c2" stroke="#333"/><text x="595" y="288">MP3 extraction</text><text x="595" y="316" font-size="16">in the sketch</text>
+<rect x="760" y="250" width="170" height="90" rx="12" fill="#e6dcff" stroke="#333"/><text x="845" y="288">MP3DEC -> Audio</text><text x="845" y="316" font-size="16">AudioClass</text>
 </g>
 <g stroke="#333" stroke-width="3" fill="none" marker-end="url(#a)">
 <path d="M180 205 H245"/><path d="M430 185 L495 115"/><path d="M690 105 H755"/>
 <path d="M430 230 L495 285"/><path d="M690 295 H755"/>
 </g>
 <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L9 3 L0 6 Z" fill="#333"/></marker></defs>
-<text x="480" y="395" font-size="17" text-anchor="middle">映像と音声は別々の道、結合するのはスケッチ</text>
+<text x="480" y="395" font-size="17" text-anchor="middle">Video and audio take separate paths; the sketch joins them</text>
 </svg>
