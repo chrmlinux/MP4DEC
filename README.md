@@ -5,11 +5,17 @@
 ## 最後の最後のご奉公
 
 こんにちわっリナちゃん　X@chrmlinux03　です
+
 最後の最後のご奉公 Spresenseでmp4再生するよっ
+
 映像は私が組んだデコーダー `MP4DEC` でSpresense側でデコードして
+
 B-Stem4CM01Display (ILI9341、320x240) へ出す
+
 音声はMP3をSonyの `MP3DEC` で再生
+
 って言うかSpresenseでmp4なんて
+
 マジで普通は出来ないぢゃん　誰も作ってないから💦
 
 # 経緯
@@ -17,17 +23,29 @@ B-Stem4CM01Display (ILI9341、320x240) へ出す
 ## 最初から組む
 
 Spresenseでmp4を再生するには
+
 mp4の読み取りから映像のデコードまで
+
 自前で組むしか無かった
+
 だからmp4ファイルの構造を読むmp4Parserも
+
 H.264をデコードするlinaH264も
+
 既存のデコーダーを借りずに最初から組んだ
+
 対応するのはH.264 Constrained Baselineだけ
+
 MainもHighもCABACもBフレームも対象外
+
 動画は同梱の `makeBaselineMp4.py` で
+
 Baselineへ変換してから再生する
+
 音声もSpresenseのAudioClassで出せる
+
 MP3 (32kHz mono) へ変換する
+
 AACのままでは音が出ないもんね💦
 
 ## MP4DECあればいんぢゃね？
