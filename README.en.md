@@ -82,12 +82,6 @@ and ILI9341 has an ABI; the ILI9341 side covers init, panel size,
 strip drawing, fillRect, color bars, the extracting dialog, text,
 and fps display, and carries a version.
 
-On real hardware (ver103), `BIN/ILI9341` loading, 160/240/320 file
-switching, and full-screen 320x240 playback (not shrunk to 299x224;
-play bar and fps are overlaid) were confirmed, including the
-flicker fix. A CYD port (ver2, audio down to 8 kHz mono) exists but
-is not yet confirmed on real hardware.
-
 ### 3.4 Audio extraction
 
 Figure 1 shows the overall structure, and Figure 2 shows the MP3 extraction flow.
