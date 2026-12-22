@@ -1,7 +1,5 @@
 ![ありがとう Spresense](img/videoThumb.svg)
 
-![リナちゃん](https://chrmlinux.github.io/linaLog/assets/rina-chan.png)
-
 # spreMp4Player
 
 ## 副題：最後のご奉公
