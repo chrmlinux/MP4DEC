@@ -263,7 +263,7 @@ py makeBaselineMp4.py in.mp4 sample.mp4
 SPI-Flash (`/mnt/spif/BIN`) でもいい
 
 `MP4DEC` と `ILI9341` は初回だけ
-`mp4_dec_installer/mp4_dec_installer.ino` を焼いて
+`spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` を焼いて
 両方まとめて入れる
 シリアルモニタ (115200) で
 `1` (SD Card) か `2` (SPI-Flash) を入力して
@@ -277,7 +277,7 @@ SPI-FlashかmicroSDへ入れる
 
 ## 再生する
 
-`spreMp4Player.ino` を焼く
+`spreMp4Player/spreMp4Player.ino` を焼く
 シリアルモニタ (115200) で起動表示と
 `MP4DEC loaded .../BIN/MP4DEC ...` と
 `ILI9341 loaded .../BIN/ILI9341 ...` を確認する
@@ -297,14 +297,14 @@ fpsと解像度が出る
 
 | ファイル | 役割 |
 |---|---|
-| `spreMp4Player.ino` | 本体 (setupとloopだけ) |
-| `player.hpp` | プレイヤー本体全部 |
-| `makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
-| `mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
-| `mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |
-| `mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341入口と読み込み |
-| `mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DECバイナリ (テキスト形式) |
-| `mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341バイナリ (テキスト形式、自作SPI直接＋DMA) |
+| `spreMp4Player/spreMp4Player.ino` | 本体 (setupとloopだけ) |
+| `spreMp4Player/player.hpp` | プレイヤー本体全部 |
+| `spreMp4Player/makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
+| `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
+| `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |
+| `spreMp4Player/mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341入口と読み込み |
+| `spreMp4Player/mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DECバイナリ (テキスト形式) |
+| `spreMp4Player/mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341バイナリ (テキスト形式、自作SPI直接＋DMA) |
 
 ## 画面もBINで ILI9341
 

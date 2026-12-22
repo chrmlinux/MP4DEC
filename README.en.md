@@ -154,13 +154,13 @@ not picked up. Playback width is read from the MP4 contents, not
 from the file name.
 
 MP4DEC and ILI9341 are installed once by flashing
-`mp4_dec_installer/mp4_dec_installer.ino` and entering `1`
+`spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` and entering `1`
 (SD Card) or `2` (SPI-Flash) on the serial monitor (115200),
 confirming `Done. verify=OK`. MP3DEC is Sony's and is not bundled;
 it is installed once with the Arduino IDE Spresense sample
 `mp3_dec_installer`. Without it, playback is video-only.
 
-Playback is started by flashing `spreMp4Player.ino`. The sketch
+Playback is started by flashing `spreMp4Player/spreMp4Player.ino`. The sketch
 lists `sample.*.mp4` in the SD root and plays `sample.mp4` by
 default (or the first file if absent). During playback, serial
 keys `1`-`9` switch files and `a` toggles audio. The display
@@ -169,14 +169,14 @@ shows frame rate and resolution at the lower left, e.g.
 
 | File | Role |
 |---|---|
-| `spreMp4Player.ino` | Player (setup and loop only) |
-| `player.hpp` | Player body |
-| `makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out, CYD 8 kHz mono option) |
-| `mp4_dec_installer/mp4_dec_installer.ino` | Installs MP4DEC and ILI9341 to SD / SPI-Flash |
-| `mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
-| `mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341 entry point and loader |
-| `mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DEC binary (text form) |
-| `mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341 binary (text form, self-made SPI-direct + DMA) |
+| `spreMp4Player/spreMp4Player.ino` | Player (setup and loop only) |
+| `spreMp4Player/player.hpp` | Player body |
+| `spreMp4Player/makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out, CYD 8 kHz mono option) |
+| `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | Installs MP4DEC and ILI9341 to SD / SPI-Flash |
+| `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
+| `spreMp4Player/mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341 entry point and loader |
+| `spreMp4Player/mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DEC binary (text form) |
+| `spreMp4Player/mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341 binary (text form, self-made SPI-direct + DMA) |
 
 ## 5. Evaluation
 
