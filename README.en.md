@@ -1,5 +1,3 @@
-![Thank you, Spresense](img/videoThumb.svg)
-
 # spreMp4Player: MP4 Playback on Spresense with a Standalone MP4DEC Decoder
 
 Rina-chan (X @chrmlinux03)
@@ -66,13 +64,19 @@ can also be fed to streaming.
 
 ### 3.3 Audio extraction
 
-![Structure](img/structure.svg)
+Figure 1 shows the overall structure, and Figure 2 shows the MP3 extraction flow.
+
+![Figure 1](img/structure.svg)
+
+**Figure 1.** System structure. Video is decoded by MP4DEC into pictures for the display; audio is extracted as MP3 by the player sketch, stored in a temporary file, and played through Sony's MP3DEC.
 
 An MP4 file contains video and audio as separate samples. Video is
 decoded into pictures by MP4DEC; audio is stored as MP3. The MP3
 is extracted not by MP4DEC but by the player sketch.
 
-![MP3 extraction flow](img/audioExtract.svg)
+![Figure 2](img/audioExtract.svg)
+
+**Figure 2.** MP3 extraction flow. At playback start and file switching, `setupAudio()` / `extractAudio()` receive audio samples from MP4DEC via `audioSample()`, concatenate them into a temporary file on SPI-Flash (falling back to microSD), and `startAudio()` feeds the AudioClass FIFO.
 
 At playback start and at file switching, the sketch's
 `setupAudio()` runs; this is the period when the display shows a
@@ -165,8 +169,10 @@ bottleneck is decoding rather than drawing. Playable width is
 about 320 at most; 640 and above cannot be played due to
 insufficient memory.
 
-A demonstration video is available:
-[![Thank you, Spresense](img/videoThumb.svg)](https://vimeo.com/1256965043)
+A demonstration video is available (Figure 3):
+[![Figure 3](img/videoThumb.svg)](https://vimeo.com/1256965043)
+
+**Figure 3.** Demonstration video (click to play on Vimeo): "Thank you, Spresense", 2026.
 
 ## 6. Limitations
 
