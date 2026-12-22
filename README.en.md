@@ -72,7 +72,7 @@ installer installs both.
 
 ![BIN/](img/bin.svg)
 
-**Figure.** Contents of `BIN/`. MP4DEC and ILI9341 are this work and are installed by `mp4_dec_installer`; MP3DEC, MP3ENC and WAVDEC are Sony / system binaries and are not bundled. No source (SRC) is included.
+**Figure.** Contents of `BIN/`. MP4DEC and ILI9341 are this work and are installed by `mp4_dec_installer`; MP3DEC, MP3ENC, SRC (sample rate converter) and WAVDEC are Sony standard / system binaries and are not bundled.
 
 The ABI is the agreement between the player and the contents of a
 BIN file: the list of functions and the shape of their arguments.

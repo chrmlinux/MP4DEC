@@ -9,10 +9,9 @@
 <rect x="150" y="172" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
 <text x="180" y="207" fill="#ddd">MP3ENC</text>
 <text x="790" y="207" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony / system</text>
-<rect x="150" y="234" width="660" height="52" rx="8" fill="#1a1a1a" stroke="#555" stroke-dasharray="7 6"/>
-<text x="180" y="269" fill="#777">SRC</text>
-<line x1="172" y1="260" x2="252" y2="260" stroke="#e66" stroke-width="4"/>
-<text x="790" y="269" font-family="sans-serif" font-size="16" fill="#e99" text-anchor="end">source not included</text>
+<rect x="150" y="234" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
+<text x="180" y="269" fill="#ddd">SRC</text>
+<text x="790" y="269" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony standard: sample rate converter, not bundled</text>
 <rect x="150" y="296" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
 <text x="180" y="331" fill="#ddd">WAVDEC</text>
 <text x="790" y="331" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony / system</text>

@@ -332,6 +332,12 @@ installerは両方まとめて入れる
 
 ![BIN/](img/bin.svg)
 
+`MP3DEC` `MP3ENC` `SRC` `WAVDEC` はSONY標準で同梱してない
+
+`SRC` はサンプルレートコンバーター
+
+`MP4DEC` と `ILI9341` がこの作品
+
 ## ABIは約束
 
 ABIはプレイヤーとBINの中身が交わす約束
