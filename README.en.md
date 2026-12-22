@@ -129,8 +129,8 @@ playback. Decoding is done by Sony's MP3DEC in `BIN/`, searched
 on SPI-Flash first and then on microSD. If video falls behind
 audio, playback skips to a keyframe to catch up.
 
-In short, the sketch holds both paths, picture and sound, and
-runs them on the same clock.
+The sketch holds both paths, picture and sound, and runs them
+on the same clock.
 
 ## 4. Implementation
 
