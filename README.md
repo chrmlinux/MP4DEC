@@ -2,22 +2,15 @@
 
 # spreMp4Player
 
-## 副題：最後のご奉公
+## 最後の最後のご奉公
 
-こんにちわっ
-
-リナちゃん　X@chrmlinux03　です
-
-Spresenseでmp4再生するよっ
-
-映像は私が組んだデコーダー `MP4DEC` で
-Spresense側でデコードして
+こんにちわっリナちゃん　X@chrmlinux03　です
+最後の最後のご奉公 Spresenseでmp4再生するよっ
+映像は私が組んだデコーダー `MP4DEC` でSpresense側でデコードして
 B-Stem4CM01Display (ILI9341、320x240) へ出す
-
 音声はMP3をSonyの `MP3DEC` で再生
-
 って言うかSpresenseでmp4なんて
-普通は出来ないぢゃん💦
+マジで普通は出来ないぢゃん　誰も作ってないから💦
 
 # 経緯
 
@@ -26,32 +19,28 @@ B-Stem4CM01Display (ILI9341、320x240) へ出す
 Spresenseでmp4を再生するには
 mp4の読み取りから映像のデコードまで
 自前で組むしか無かった
-
 だからmp4ファイルの構造を読むmp4Parserも
 H.264をデコードするlinaH264も
 既存のデコーダーを借りずに最初から組んだ
-
 対応するのはH.264 Constrained Baselineだけ
 MainもHighもCABACもBフレームも対象外
-
 動画は同梱の `makeBaselineMp4.py` で
 Baselineへ変換してから再生する
-
 音声もSpresenseのAudioClassで出せる
 MP3 (32kHz mono) へ変換する
-AACのままでは音が出ない💦
+AACのままでは音が出ないもんね💦
 
 ## MP4DECあればいんぢゃね？
 
 デコーダーが出来たところで
 プレイヤーの中へ埋め込むのではなく
 別ファイルのデコーダーとして切り分けた
+mp3 と同じようにつかえた方がカッコイイもんね💕
 
 SonyのMP3DECが `BIN/MP3DEC` に置かれて
 読み込まれるのと同じ置き方で
 `BIN/MP4DEC` に置く
-
-これが目玉💕
+これが目玉💕世界初💕快挙💕
 
 置き場所はmicroSD (`/mnt/sd0/BIN`) でも
 SPI-Flash (`/mnt/spif/BIN`) でもいい
@@ -245,5 +234,10 @@ fpsと解像度が出る
 | `makeBaselineMp4.py` | 動画の変換 (Baseline + MP3、FI/FO焼き込み) |
 
 # さいごに
+SONYさんから 是非ソースを と言われるまで
+ソースコードは非公開
+4年間お世話になりました
+
+かしこ
 
 （ここに書く）
