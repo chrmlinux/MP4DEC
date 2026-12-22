@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="sans-serif">
+<rect width="960" height="520" fill="#111"/>
+<text x="480" y="48" font-size="30" font-weight="bold" fill="#fff" text-anchor="middle">BIN/</text>
+<text x="480" y="80" font-size="17" fill="#bbb" text-anchor="middle">/mnt/spif/BIN  or  /mnt/sd0/BIN</text>
+<g font-family="monospace" font-size="25">
+<rect x="150" y="110" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
+<text x="180" y="145" fill="#ddd">MP3DEC</text>
+<text x="790" y="145" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony, not bundled</text>
+<rect x="150" y="172" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
+<text x="180" y="207" fill="#ddd">MP3ENC</text>
+<text x="790" y="207" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony / system</text>
+<rect x="150" y="234" width="660" height="52" rx="8" fill="#1a1a1a" stroke="#555" stroke-dasharray="7 6"/>
+<text x="180" y="269" fill="#777">SRC</text>
+<line x1="172" y1="260" x2="252" y2="260" stroke="#e66" stroke-width="4"/>
+<text x="790" y="269" font-family="sans-serif" font-size="16" fill="#e99" text-anchor="end">source not included</text>
+<rect x="150" y="296" width="660" height="52" rx="8" fill="#222" stroke="#666"/>
+<text x="180" y="331" fill="#ddd">WAVDEC</text>
+<text x="790" y="331" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="end">Sony / system</text>
+<rect x="150" y="358" width="660" height="52" rx="8" fill="#17351f" stroke="#5c5" stroke-width="3"/>
+<text x="180" y="393" fill="#fff" font-weight="bold">MP4DEC</text>
+<text x="790" y="393" font-family="sans-serif" font-size="16" fill="#bdb" text-anchor="end">this work: MP4 / H.264 decoder</text>
+<rect x="150" y="420" width="660" height="52" rx="8" fill="#17351f" stroke="#5c5" stroke-width="3"/>
+<text x="180" y="455" fill="#fff" font-weight="bold">ILI9341</text>
+<text x="790" y="455" font-family="sans-serif" font-size="16" fill="#bdb" text-anchor="end">this work: display driver</text>
+</g>
+<text x="480" y="505" font-size="16" fill="#bbb" text-anchor="middle">MP4DEC and ILI9341 are installed by mp4_dec_installer</text>
+</svg>

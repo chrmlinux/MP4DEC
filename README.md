@@ -330,6 +330,8 @@ CYDもSpresenseも液晶はILI9341だから
 
 installerは両方まとめて入れる
 
+![BIN/](img/bin.svg)
+
 ## ABIは約束
 
 ABIはプレイヤーとBINの中身が交わす約束

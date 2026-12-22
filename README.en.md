@@ -70,6 +70,10 @@ than an abstract screen name. The player stays thin: the decoder is
 loaded from `BIN/MP4DEC` and the display from `BIN/ILI9341`, and the
 installer installs both.
 
+![BIN/](img/bin.svg)
+
+**Figure.** Contents of `BIN/`. MP4DEC and ILI9341 are this work and are installed by `mp4_dec_installer`; MP3DEC, MP3ENC and WAVDEC are Sony / system binaries and are not bundled. No source (SRC) is included.
+
 The ABI is the agreement between the player and the contents of a
 BIN file: the list of functions and the shape of their arguments.
 With the same agreement on CYD and Spresense, the player stays the
