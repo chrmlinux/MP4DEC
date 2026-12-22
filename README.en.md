@@ -1,0 +1,195 @@
+![Thank you, Spresense](img/videoThumb.svg)
+
+# spreMp4Player: MP4 Playback on Spresense with a Standalone MP4DEC Decoder
+
+Rina-chan (X @chrmlinux03)
+
+## Abstract
+
+We present spreMp4Player, an MP4 player for the Sony Spresense board.
+Video is decoded on the Spresense itself by MP4DEC, a decoder written
+from scratch for this work, and displayed on a B-Stem 4CM01 Display
+(ILI9341, 320x240). Audio is MP3, played through Sony's MP3DEC.
+The key design decision is that the decoder is not embedded in the
+player: MP4DEC is a separate file placed in `BIN/MP4DEC`, in the same
+way Sony's MP3DEC is placed in `BIN/MP3DEC` and loaded at run time.
+On real hardware, 160x90 video is displayed at 14.0 fps and 240x136
+video at 6.4-7.1 fps. The bottleneck is decoding, not drawing.
+
+## 1. Introduction
+
+Spresense has no MP4 playback facility. To play MP4 on Spresense,
+everything from reading the MP4 container to decoding the video had
+to be built from scratch. We therefore wrote both mp4Parser, which
+reads the MP4 structure, and linaH264, which decodes H.264, without
+borrowing an existing decoder.
+
+The supported video format is H.264 Constrained Baseline only.
+Main and High profiles, CABAC, and B-frames are out of scope.
+Input video is converted to Baseline beforehand with the bundled
+`makeBaselineMp4.py`. Audio is converted to MP3 (32 kHz, mono),
+the format Spresense AudioClass can output; AAC cannot be played
+as audio.
+
+## 2. Related Work
+
+Sony provides MP3DEC as a loadable decoder binary placed in `BIN/`,
+installed by an installer sketch. This work follows the same
+placement model for video. In our searches, we did not find a prior
+example of MP4 being demuxed and H.264-decoded for playback on the
+Spresense itself, nor a third-party example of a self-made decoder
+binary placed in `BIN/` and executed in this way. We do not claim
+that no such work exists; only that none was found in the range we
+searched.
+
+## 3. Design
+
+### 3.1 mp4Parser and linaH264
+
+mp4Parser reads the MP4 container structure. linaH264 decodes
+H.264 Constrained Baseline. Both were written from scratch for
+this work; no existing decoder was embedded.
+
+### 3.2 MP4DEC as a separate file
+
+Once the decoder existed, we separated it from the player instead
+of embedding it, so that it can be used in the same way as MP3.
+MP4DEC is placed in `BIN/MP4DEC`, mirroring Sony's MP3DEC in
+`BIN/MP3DEC`. The location may be microSD (`/mnt/sd0/BIN`) or
+SPI-Flash (`/mnt/spif/BIN`); it is installed once by flashing
+`mp4_dec_installer`.
+
+Because the decoder is a separate file, it can be used on its own
+without a display. The output is pictures already decoded on the
+Spresense side, not the MP4 stream itself, so the decoded pictures
+can also be fed to streaming.
+
+### 3.3 Audio extraction
+
+![Structure](img/structure.svg)
+
+An MP4 file contains video and audio as separate samples. Video is
+decoded into pictures by MP4DEC; audio is stored as MP3. The MP3
+is extracted not by MP4DEC but by the player sketch.
+
+![MP3 extraction flow](img/audioExtract.svg)
+
+At playback start and at file switching, the sketch's
+`setupAudio()` runs; this is the period when the display shows a
+color bar and `extracting...`. `extractAudio()` calls MP4DEC's
+entry point `audioSample()`, receives audio samples one by one,
+concatenates the MP3 data, and writes it to a temporary file,
+first `/mnt/spif/spreMp4Audio.tmp` on SPI-Flash, falling back to
+`/mnt/sd0/spreMp4Audio.tmp` on microSD only if it does not fit.
+After writing, the audio samples on the MP4DEC side are released.
+Extraction of a 15-second video took 2,089 ms on real hardware;
+the wait is only at the start.
+
+An MP4 whose audio remains AAC stops here: AudioClass outputs only
+MP3 and WAV, so playback becomes video-only. Audio is therefore
+converted to MP3 32 kHz mono at conversion time. If the audio is
+stored as WAV, a RIFF header is prepended before writing to the
+temporary file.
+
+After extraction, `startAudio()` reopens the temporary file and
+feeds the AudioClass FIFO in 6,144-byte chunks via
+`writeFrames()`. The FIFO is 61,440 bytes; playback starts after
+the initial fill and the consumed portion is replenished during
+playback. Decoding is done by Sony's MP3DEC in `BIN/`, searched
+on SPI-Flash first and then on microSD. If video falls behind
+audio, playback skips to a keyframe to catch up.
+
+In short, the sketch holds both paths, picture and sound, and
+runs them on the same clock.
+
+## 4. Implementation
+
+The player draws MP4DEC's pictures on the B-Stem 4CM01 Display
+(ILI9341, 320x240) and plays MP3 audio through Sony's MP3DEC.
+Pictures are fitted into 320x240 preserving aspect ratio; they
+are not stretched to 320x240.
+
+Requirements and operation:
+
+- Spresense main board with extension board, microSD card (FAT32)
+- B-Stem 4CM01 Display (ILI9341), standard SPI wiring on the
+  extension board (D13=SCK, D12=MISO, D11=MOSI, D10=CS, D9=DC,
+  D8=RESET)
+- Arduino IDE, LovyanGFX library
+- ffmpeg / ffprobe for conversion
+- Tools > Memory set to 1152 Kbyte; at 1536 Kbyte no tile remains
+  for Audio and there is no sound
+
+Video is prepared with `makeBaselineMp4.py`: H.264 Constrained
+Baseline video, MP3 32 kHz mono audio, 15 fps, with fade-in/out
+baked in aligned to the first and last frames. The output name
+(160 / 240 / 320) determines the width, with aspect ratio following
+the input (e.g. 160x90, 320x180 for 16:9). The MP4 is placed in the
+microSD root as `sample.mp4` or `sample.*.mp4`; other names are
+not picked up. Playback width is read from the MP4 contents, not
+from the file name.
+
+MP4DEC is installed once by flashing
+`mp4_dec_installer/mp4_dec_installer.ino` and entering `1`
+(SD Card) or `2` (SPI-Flash) on the serial monitor (115200),
+confirming `Done. verify=OK`. MP3DEC is Sony's and is not bundled;
+it is installed once with the Arduino IDE Spresense sample
+`mp3_dec_installer`. Without it, playback is video-only.
+
+Playback is started by flashing `spreMp4Player.ino`. The sketch
+lists `sample.*.mp4` in the SD root and plays `sample.mp4` by
+default (or the first file if absent). During playback, serial
+keys `1`-`9` switch files and `a` toggles audio. The display
+shows frame rate and resolution at the lower left, e.g.
+`[*] 14.0 fps (160x90 => 320x180)`.
+
+| File | Role |
+|---|---|
+| `spreMp4Player.ino` | Player |
+| `ili9341Lcd.hpp` | Display (LovyanGFX, ILI9341) |
+| `mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
+| `mp4_dec_installer/` | Installs MP4DEC to SD / SPI-Flash |
+| `makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out) |
+
+## 5. Evaluation
+
+Measurements are from real hardware.
+
+| Video size | Displayed frame rate |
+|---|---|
+| 160x90 | 14.0 fps |
+| 240x136 | 6.4-7.1 fps |
+
+Audio extraction for a 15-second video took 2,089 ms. The
+bottleneck is decoding rather than drawing. Playable width is
+about 320 at most; 640 and above cannot be played due to
+insufficient memory.
+
+A demonstration video is available:
+[![Thank you, Spresense](img/videoThumb.svg)](https://vimeo.com/1256965043)
+
+## 6. Limitations
+
+- H.264 Constrained Baseline only; Main/High profiles, CABAC,
+  and B-frames are not supported.
+- Audio must be MP3 (32 kHz mono) or WAV; AAC audio results in
+  video-only playback.
+- Playable width is about 320 at most; 640 and above exceed
+  available memory.
+- Frame rate decreases with size: 14.0 fps at 160x90,
+  6.4-7.1 fps at 240x136, limited by decoding.
+- MP3DEC is Sony's decoder and is not bundled.
+- The MP4DEC source code is not published; it will remain
+  unpublished until Sony asks for it.
+
+## 7. Conclusion
+
+We built MP4 playback on Spresense from scratch: an MP4 parser
+and an H.264 Constrained Baseline decoder, packaged as MP4DEC,
+a standalone decoder file placed in `BIN/MP4DEC` in the same way
+as Sony's MP3DEC. Combined with MP3 extraction in the player
+sketch and playback through MP3DEC, this achieves synchronized
+video and audio on real hardware, at 14.0 fps for 160x90 and
+6.4-7.1 fps for 240x136. Because the decoder is a separate file
+that outputs decoded pictures, it can be used without a display
+and can feed streaming. Thank you for four years, Spresense.
