@@ -160,7 +160,7 @@ SPI-Flashが無ければmicroSDを探す
 
 # 動画
 
-（動画URLをここに貼る）
+https://vimeo.com/reviews/6ddf3d44-d504-46fb-84cc-f3cf8dc6f265/videos/1256965043
 
 # 使い方
 
