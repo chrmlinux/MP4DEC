@@ -2,6 +2,8 @@
 
 # spreMp4Player
 
+[English](README.en.md)
+
 ## 最後の最後のご奉公
 
 こんにちわっリナちゃん　X@chrmlinux03　です
