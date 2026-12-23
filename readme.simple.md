@@ -4,7 +4,7 @@
 
 microSDルートに `sample.320.mp4` を置いて
 
-下のcodeを `spreMp4Player/spreMp4Player.ino` に入れて焼くと
+`examples/simplePlayer/simplePlayer.ino` を焼くと
 
 動画が再生できます
 
@@ -31,8 +31,8 @@ py makeBaselineMp4.py in.mp4 sample.320.mp4
 
 ## code
 
-`spreMp4Player/spreMp4Player.ino` の中身をこれに替えます
-同じフォルダの `player.hpp` はそのまま使います
+`examples/simplePlayer/simplePlayer.ino` です
+同じフォルダの `player.hpp` と `mp4_dec_installer/` も一緒に使います
 
 ```cpp
 #include "player.hpp"

@@ -226,7 +226,8 @@ w=320(映画トレーラー風）
 # 使い方
 
 一番簡単な再生は [readme.simple.md](readme.simple.md)
-`sample.320.mp4` を渡すだけのcodeです
+`sample.320.mp4` を渡すだけのcodeが
+`examples/simplePlayer/simplePlayer.ino` にあります
 
 **Tools > Memory > 1152 Kbyte にする**
 1536 KbyteではAudio用タイルが残らなくて音が出ない
@@ -304,6 +305,7 @@ fpsと解像度が出る
 | ファイル | 役割 |
 |---|---|
 | `spreMp4Player/spreMp4Player.ino` | 本体 (setupとloopだけ) |
+| `examples/simplePlayer/simplePlayer.ino` | 一番簡単な再生 (`sample.320.mp4` だけ) |
 | `spreMp4Player/player.hpp` | プレイヤー本体全部 |
 | `spreMp4Player/makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
 | `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
