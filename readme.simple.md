@@ -11,7 +11,7 @@ microSDルートに `sample.320.mp4` を置いて
 ## 先に1回だけ
 
 - Arduino IDEで **Tools > Memory > 1152 Kbyte** にする
-- `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` を焼いて
+- `examples/simplePlayer/mp4_dec_installer/mp4_dec_installer.ino` を焼いて
   `BIN/MP4DEC` と `BIN/ILI9341` を入れる
   シリアルモニタ (115200) で `1` (SD Card) か `2` (SPI-Flash) を入力して
   `Done. verify=OK` を確認する
