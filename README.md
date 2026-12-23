@@ -229,6 +229,9 @@ w=320(映画トレーラー風）
 `sample.320.mp4` を渡すだけのcodeが
 `examples/simplePlayer/simplePlayer.ino` にあります
 
+自分でプレイヤーを書く時は [readme.abi.md](readme.abi.md)
+`BIN/MP4DEC` と `BIN/ILI9341` のABIマニュアルです
+
 **Tools > Memory > 1152 Kbyte にする**
 1536 KbyteではAudio用タイルが残らなくて音が出ない
 
