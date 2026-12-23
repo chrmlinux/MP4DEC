@@ -8,13 +8,15 @@
 
 最後の最後のご奉公 Spresenseでmp4再生するよっ
 
+
 映像は私が組んだデコーダー `MP4DEC` でSpresense側でデコードして
 
 B-Stem4CM01Display (ILI9341、320x240) へ出す
 
 音声はMP3をSony製 `MP3DEC` で再生
 
-Spresenseにmp4再生機能は無い
+Spresenseにmp4再生機能は無いから作った話🚬
+
 
 # 経緯
 
@@ -32,6 +34,7 @@ H.264をデコードするlinaH264も
 
 既存デコーダーを借りずに最初から組んだ
 
+
 対応はH.264 Constrained Baselineだけ
 
 MainもHighもCABACもBフレームも対象外
@@ -40,19 +43,18 @@ MainもHighもCABACもBフレームも対象外
 
 Baselineへ変換してから再生する
 
-音声もSpresense AudioClassで出せる
+音声もSpresense AudioClassで出し
 
 MP3 (32kHz mono) へ変換する
 
 AACのままでは音が出ない
 
+
 ## MP4DECあればいんぢゃね？
 
-デコーダーが出来たところで
+デコーダーが出来たところでプレイヤーへ埋め込まず
 
-プレイヤーへ埋め込まず
-
-別ファイルデコーダーとして切り分けた
+別ファイルデコーダーとして切り分けた(ABI)
 
 Sony MP3DECが `BIN/MP3DEC` に置かれて
 
@@ -66,6 +68,7 @@ SPI-Flash (`/mnt/spif/BIN`) でもいい
 
 初回だけ `mp4_dec_installer` を焼いて入れる
 
+
 別ファイルにしたから液晶が無くても
 
 デコーダー単体で使える
@@ -76,9 +79,12 @@ Spresense側でデコード済み絵を出す形だから
 
 ストリーミングへも流せる
 
+何故？決まってるカッコイイから(謎
+
+
 ## 結合
 
-最後にMP4DECが出す絵を
+MP4DECが出す絵を
 
 B-Stem4CM01Display (ILI9341、320x240) へ描いて
 
@@ -92,11 +98,12 @@ B-Stem4CM01Display (ILI9341、320x240) へ描いて
 
 240x136で6.4〜7.1fpsまで出た
 
-律速は描画よりデコード側
+遅いのは描画よりデコード側
 
 再生は幅320までが目安
 
-640以上はメモリ不足で再生できない
+640以上はメモリ不足で再生できないっぽい
+
 
 ## 音はどこで出て来るの？
 
@@ -132,9 +139,7 @@ MP4DEC入口 `audioSample()` を呼んで
 
 受け取ったMP3を
 
-そのまま全部つないで
-
-tmpファイルへ書き出す
+そのまま全部つないでtmpファイルへ書き出す
 
 置き場所はまずSPI-Flash
 
@@ -156,9 +161,7 @@ AAC mp4はここで止まる
 
 AudioClassはMP3とWAVしか出せないから
 
-映像だけになる
-
-だから変換時に
+映像だけにから変換時に
 
 MP3 32kHz monoへしておく
 
@@ -200,23 +203,23 @@ SPI-Flashが無ければmicroSDを探す
 
 <a href="https://vimeo.com/1256965043" target="_blank" rel="noopener noreferrer"><img src="img/videoThumb.svg" alt="ありがとう Spresense"></a>
 
-160
+w=160
 
 <a href="https://vimeo.com/1257340803" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797076-8f98f3ae5abc76880b6c751d35dd50ed49b2695537d9162d6d94f632193ba90c-d_640x360?region=us" alt="160"></a>
 
-240
+w=240
 
 <a href="https://vimeo.com/1257340801" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797232-d188644edcafd7a2002bec74075f1e5e5c54385b44dc8c6ab25326c71c1864e8-d_640x360?region=us" alt="240"></a>
 
-320
+w=320
 
 <a href="https://vimeo.com/1257340804" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797206-fcd7d7d0e813248b1997d44672642d59bf7134a4009de46d2c1ee4486fa28af6-d_640x360?region=us" alt="320"></a>
 
-320(Bad Apple)
+w=320(Bad Apple)
 
 <a href="https://vimeo.com/1257340841" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797290-5fc2459520e0f200553bd3376e6a959b30ff9d9b222d3d8e1a504a539b9fb521-d_640x360?region=us" alt="320(Bad Apple)"></a>
 
-320(映画トレーラー風）
+w=320(映画トレーラー風）
 
 <a href="https://vimeo.com/1257340802" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797321-bd83806fff0ebd5ea530f6d74dc210fb4a113eb4e9b1e59eaff9e6bf9f943963-d_640x360?region=us" alt="320(映画トレーラー風）"></a>
 
@@ -306,7 +309,7 @@ fpsと解像度が出る
 | `spreMp4Player/mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DECバイナリ (テキスト形式) |
 | `spreMp4Player/mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341バイナリ (テキスト形式、自作SPI直接＋DMA) |
 
-## 画面もBINで ILI9341
+## 画面もBINで ILI9341(ABI)
 
 画面も別ファイルにした
 
@@ -335,6 +338,7 @@ installerは両方まとめて入れる
 `MP4DEC` と `ILI9341` がこの作品
 
 ## ABIは約束
+
 
 ABIはプレイヤーとBINの中身が交わす約束
 
@@ -373,10 +377,6 @@ Blender Foundation
 CC BY
 
 # さいごに
-SONYさんから 是非ソースを~ と言われるまで
-ソースコードは非公開としますね
 
-
-4年間お世話になりました
-かしこ
+SPRESENSE 4年間まじでお世話になりました
 
