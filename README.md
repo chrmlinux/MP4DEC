@@ -225,6 +225,9 @@ w=320(映画トレーラー風）
 
 # 使い方
 
+一番簡単な再生は [readme.simple.md](readme.simple.md)
+`sample.320.mp4` を渡すだけのcodeです
+
 **Tools > Memory > 1152 Kbyte にする**
 1536 KbyteではAudio用タイルが残らなくて音が出ない
 
