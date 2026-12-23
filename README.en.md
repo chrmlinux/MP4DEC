@@ -2,7 +2,7 @@
 
 [日本語](README.md)
 
-Rina-chan (X @chrmlinux03)
+Lina-chan (X @chrmlinux03)
 
 ## Abstract
 
