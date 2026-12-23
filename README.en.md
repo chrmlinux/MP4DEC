@@ -82,6 +82,10 @@ and ILI9341 has an ABI; the ILI9341 side covers init, panel size,
 strip drawing, fillRect, color bars, the extracting dialog, text,
 and fps display, and carries a version.
 
+To write your own player against these ABIs, see the ABI manual,
+[readme.abi.md](readme.abi.md), which documents the `BIN/MP4DEC`
+and `BIN/ILI9341` function tables, argument shapes, and call order.
+
 ### 3.4 Audio extraction
 
 Figure 1 shows the overall structure, and Figure 2 shows the MP3 extraction flow.
