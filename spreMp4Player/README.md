@@ -96,7 +96,7 @@ ver101で音声キャッシュの名前の付け方が変わったので、初�
 | ファイル | 役割 |
 |---|---|
 | `spreMp4Player.ino` | setup / loop 本体 |
-| `player.hpp` | setup / loop 以外の全部 |
+| `mp4player.hpp` | setup / loop 以外の全部 |
 | `mp4_dec_installer/ili9341Abi.hpp` / `mp4_dec_installer/ili9341Loader.hpp` | ILI9341の入口と読み込み |
 | `mp4_dec_installer/mp4DecAbi.hpp` / `mp4_dec_installer/mp4DecLoader.hpp` | MP4DECの入口と読み込み |
 | `mp4_dec_installer/` | MP4DECとILI9341をSD / SPI-Flashへ入れる |

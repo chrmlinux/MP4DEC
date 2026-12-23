@@ -170,7 +170,7 @@ shows frame rate and resolution at the lower left, e.g.
 | File | Role |
 |---|---|
 | `spreMp4Player/spreMp4Player.ino` | Player (setup and loop only) |
-| `spreMp4Player/player.hpp` | Player body |
+| `spreMp4Player/mp4player.hpp` | Player body |
 | `spreMp4Player/makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out, CYD 8 kHz mono option) |
 | `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | Installs MP4DEC and ILI9341 to SD / SPI-Flash |
 | `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |

@@ -306,7 +306,7 @@ fpsと解像度が出る
 |---|---|
 | `spreMp4Player/spreMp4Player.ino` | 本体 (setupとloopだけ) |
 | `examples/simplePlayer/simplePlayer.ino` | 一番簡単な再生 (`sample.320.mp4` だけ) |
-| `spreMp4Player/player.hpp` | プレイヤー本体全部 |
+| `spreMp4Player/mp4player.hpp` | プレイヤー本体全部 |
 | `spreMp4Player/makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
 | `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
 | `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |

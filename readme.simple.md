@@ -32,10 +32,10 @@ py makeBaselineMp4.py in.mp4 sample.320.mp4
 ## code
 
 `examples/simplePlayer/simplePlayer.ino` です
-同じフォルダの `player.hpp` と `mp4_dec_installer/` も一緒に使います
+同じフォルダの `mp4player.hpp` と `mp4_dec_installer/` も一緒に使います
 
 ```cpp
-#include "player.hpp"
+#include "mp4player.hpp"
 
 void setup() {
   Serial.begin(115200);
