@@ -234,8 +234,6 @@ A demonstration video is available (Figure 3):
 - Frame rate decreases with size: 14.0 fps at 160x90,
   6.4-7.1 fps at 240x136, limited by decoding.
 - MP3DEC is Sony's decoder and is not bundled.
-- The MP4DEC source code is not published; it will remain
-  unpublished until Sony asks for it.
 
 ## 7. Conclusion
 
