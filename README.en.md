@@ -1,6 +1,6 @@
 # spreMp4Player: MP4 Playback on Spresense with a Standalone MP4DEC Decoder
 
-[日本語](README.md)
+[日本語](README.ja.md)
 
 Lina-chan (X @chrmlinux03)
 

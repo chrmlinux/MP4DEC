@@ -1,393 +1,250 @@
-[English](README.en.md)
-
-![ありがとう Spresense](img/videoThumb.svg)
-
-# spreMp4Player
-
-## 最後の最後のご奉公
-
-こんにちわっリナちゃん　X@chrmlinux03　です
-
-最後の最後のご奉公 Spresenseでmp4再生するよっ
-
-
-映像は私が組んだデコーダー `MP4DEC` でSpresense側でデコードして
-
-B-Stem4CM01Display (ILI9341、320x240) へ出す
-
-音声はMP3をSony製 `MP3DEC` で再生
-
-Spresenseにmp4再生機能は無いから作った話🚬
-
-
-# 経緯
-
-## 最初から組む
-
-Spresenseでmp4を再生するには
-
-mp4読み取りから映像デコードまで
-
-自前で組むしか無かった
-
-だからmp4構造を読むmp4Parserも
-
-H.264をデコードするlinaH264も
-
-既存デコーダーを借りずに最初から組んだ
-
-
-対応はH.264 Constrained Baselineだけ
-
-MainもHighもCABACもBフレームも対象外
-
-動画は同梱 `makeBaselineMp4.py` で
-
-Baselineへ変換してから再生する
-
-音声もSpresense AudioClassで出し
-
-MP3 (32kHz mono) へ変換する
-
-AACのままでは音が出ない
-
-
-## MP4DECあればいんぢゃね？
-
-デコーダーが出来たところでプレイヤーへ埋め込まず
-
-別ファイルデコーダーとして切り分けた(ABI)
-
-Sony MP3DECが `BIN/MP3DEC` に置かれて
-
-読み込まれる置き方と同じで
-
-`BIN/MP4DEC` に置く
-
-置き場所はmicroSD (`/mnt/sd0/BIN`) でも
-
-SPI-Flash (`/mnt/spif/BIN`) でもいい
-
-初回だけ `mp4_dec_installer` を焼いて入れる
-
-
-別ファイルにしたから液晶が無くても
-
-デコーダー単体で使える
-
-mp4そのものは流さず
-
-Spresense側でデコード済み絵を出す形だから
-
-ストリーミングへも流せる
-
-何故？決まってるカッコイイから(謎
-
-
-## 結合
-
-MP4DECが出す絵を
-
-B-Stem4CM01Display (ILI9341、320x240) へ描いて
-
-音声はMP3をSony製 `MP3DEC` で再生する形に結合した
-
-絵は画角を保って320x240へ収める
-
-320x240へ引き伸ばさない
-
-実機では160x90で14.0fps表示
-
-240x136で6.4〜7.1fpsまで出た
-
-遅いのは描画よりデコード側
-
-再生は幅320までが目安
-
-640以上はメモリ不足で再生できないっぽい
-
-
-## 音はどこで出て来るの？
-
-![構成図](img/structure.svg)
-
-mp4には映像と音声が
-
-別サンプルで入ってる
-
-映像はMP4DECがデコードして絵にする
-
-音声はMP3で入ってる
-
-MP3を取り出すのはプレイヤー側スケッチ
-
-![MP3抽出の流れ](img/audioExtract.svg)
-
-再生を始める時と
-
-ファイルを切り替える時に
-
-スケッチ `setupAudio()` が動く
-
-液晶にカラーバーと
-
-`extracting...` が出てる間がそれ
-
-`extractAudio()` が
-
-MP4DEC入口 `audioSample()` を呼んで
-
-音声サンプルを1個ずつ受け取る
-
-受け取ったMP3を
-
-そのまま全部つないでtmpファイルへ書き出す
-
-置き場所はまずSPI-Flash
-
-`/mnt/spif/spreMp4Audio.tmp`
-
-入らなかった時だけ
-
-microSD `/mnt/sd0/spreMp4Audio.tmp`
-
-へ逃がす
-
-書き終わったら
-
-MP4DEC側音声サンプルは解放する
-
-15秒動画で抽出は実機2,089ms
-
-AAC mp4はここで止まる
-
-AudioClassはMP3とWAVしか出せないから
-
-映像だけにから変換時に
-
-MP3 32kHz monoへしておく
-
-WAVで入ってる場合は
-
-先頭にRIFFヘッダを付けて
-
-tmpへ書く形にもしてある
-
-抽出が終わったら `startAudio()` が
-
-tmpファイルを開き直して
-
-6144バイトずつ
-
-`writeFrames()` で
-
-AudioClass FIFOへ流し込む
-
-FIFOは61440バイト
-
-最初に溜めてから再生を始めて
-
-再生中は減った分を補充し続ける
-
-デコードはSony製 `MP3DEC`
-
-置き場所は `BIN/` で
-
-SPI-Flashが無ければmicroSDを探す
-
-音に映像が追いつかなくなったら
-
-キーフレームまで飛んで追いつく
-
-絵と音はスケッチが両方持って同じ時計で回す
-
-# 動画
-
-<a href="https://vimeo.com/1256965043" target="_blank" rel="noopener noreferrer"><img src="img/videoThumb.svg" alt="ありがとう Spresense"></a>
-
-w=160
-
-<a href="https://vimeo.com/1257340803" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797076-8f98f3ae5abc76880b6c751d35dd50ed49b2695537d9162d6d94f632193ba90c-d_640x360?region=us" alt="160"></a>
-
-w=240
-
-<a href="https://vimeo.com/1257340801" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797232-d188644edcafd7a2002bec74075f1e5e5c54385b44dc8c6ab25326c71c1864e8-d_640x360?region=us" alt="240"></a>
-
-w=320
-
-<a href="https://vimeo.com/1257340804" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797206-fcd7d7d0e813248b1997d44672642d59bf7134a4009de46d2c1ee4486fa28af6-d_640x360?region=us" alt="320"></a>
-
-w=320(Bad Apple)
-
-<a href="https://vimeo.com/1257340841" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797290-5fc2459520e0f200553bd3376e6a959b30ff9d9b222d3d8e1a504a539b9fb521-d_640x360?region=us" alt="320(Bad Apple)"></a>
-
-w=320(映画トレーラー風）
-
-<a href="https://vimeo.com/1257340802" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797321-bd83806fff0ebd5ea530f6d74dc210fb4a113eb4e9b1e59eaff9e6bf9f943963-d_640x360?region=us" alt="320(映画トレーラー風）"></a>
-
-# 使い方
-
-一番簡単な再生は [readme.simple.md](readme.simple.md)
-`sample.320.mp4` を渡すだけのcodeが
-`examples/simplePlayer/simplePlayer.ino` にあります
-
-自分でプレイヤーを書く時は [readme.abi.md](readme.abi.md)
-`BIN/MP4DEC` と `BIN/ILI9341` のABIマニュアルです
-
-**Tools > Memory > 1152 Kbyte にする**
-1536 KbyteではAudio用タイルが残らなくて音が出ない
-
-## 用意するもの
-
-- Spresense本体＋拡張ボード、microSDカード (FAT32)
-- B-Stem4CM01Display (ILI9341)
-  配線は拡張ボード標準SPI配置
-  (D13=SCK、D12=MISO、D11=MOSI、D10=CS、D9=DC、D8=RESET)
-- Arduino IDE、ライブラリは要らない
-  液晶は自作ILI9341 SPI直接＋DMA
-- 変換にffmpeg / ffprobe (PATHに入れる)
-
-## 動画を作る
-
-同梱 `makeBaselineMp4.py` で変換する
-映像はH.264 Constrained Baseline
-音声はMP3 32kHz mono、15fpsになる
-FI/FOもこのpyが最初・最後フレームに合わせて焼き込む
-
-```
-py makeBaselineMp4.py in.mp4 sample.160.mp4
-py makeBaselineMp4.py in.mp4 sample.320.mp4
-py makeBaselineMp4.py in.mp4 sample.mp4
-```
-
-出力名160 / 240 / 320で幅が決まる
-画角は入力に合わせる (16:9なら160x90、320x180)
-出来たmp4をmicroSDルートへ置く
-ファイル名は `sample.mp4` か `sample.*.mp4`
-(例: `sample.160.mp4`) にする
-それ以外は拾わない
-再生時幅はファイル名ではなくmp4中身から読む
-
-## MP4DECとILI9341とMP3DECを入れる
-
-どれも `BIN/` に入れる
-置き場所はmicroSD (`/mnt/sd0/BIN`) でも
-SPI-Flash (`/mnt/spif/BIN`) でもいい
-
-`MP4DEC` と `ILI9341` は初回だけ
-`spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` を焼いて
-両方まとめて入れる
-シリアルモニタ (115200) で
-`1` (SD Card) か `2` (SPI-Flash) を入力して
-`Done. verify=OK` を確認する
-
-`MP3DEC` はSony製で同梱していない
-Arduino IDE Spresenseサンプル
-`mp3_dec_installer` を1回焼いて
-SPI-FlashかmicroSDへ入れる
-無いと映像だけになる
-
-## 再生する
-
-`spreMp4Player/spreMp4Player.ino` を焼く
-シリアルモニタ (115200) で起動表示と
-`MP4DEC loaded .../BIN/MP4DEC ...` と
-`ILI9341 loaded .../BIN/ILI9341 ...` を確認する
-
-SDルート `sample.*.mp4` を一覧表示して
-既定で `sample.mp4` (無ければ先頭) を再生する
-
-再生中はシリアルで切り替える
-`1`〜`9` で一覧番号ファイルへ切り替え
-`a` で音ON/OFF
-
-液晶左下に `[*] 14.0 fps (160x90 => 320x180)` で
-fpsと解像度が出る
-音声抽出中はカラーバーと `extracting...` が出る
-
-## ファイル
-
-| ファイル | 役割 |
-|---|---|
-| `spreMp4Player/spreMp4Player.ino` | 本体 (setupとloopだけ) |
-| `examples/simplePlayer/simplePlayer.ino` | 一番簡単な再生 (`sample.320.mp4` だけ) |
-| `examples/simplePlayer/mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
-| `spreMp4Player/mp4player.hpp` | プレイヤー本体全部 |
-| `spreMp4Player/makeBaselineMp4.py` | 動画変換 (Baseline + MP3、FI/FO焼き込み、CYD向け8kHz mono選択肢あり) |
-| `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | MP4DECとILI9341をSD / SPI-Flashへ入れる |
-| `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC入口と読み込み |
-| `spreMp4Player/mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341入口と読み込み |
-| `spreMp4Player/mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DECバイナリ (テキスト形式) |
-| `spreMp4Player/mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341バイナリ (テキスト形式、自作SPI直接＋DMA) |
-
-## 画面もBINで ILI9341(ABI)
-
-画面も別ファイルにした
-
-`BIN/ILI9341`
-
-CYDもSpresenseも液晶はILI9341だから
-
-名前は `ILI9341`
-
-プレイヤーは薄くして
-
-デコーダーは `BIN/MP4DEC`
-
-画面は `BIN/ILI9341`
-
-どちらもBINから読み込む
-
-installerは両方まとめて入れる
+# spreMp4Player: MP4 Playback on Spresense with a Standalone MP4DEC Decoder
+
+[日本語](README.ja.md)
+
+Lina-chan (X @chrmlinux03)
+
+## Abstract
+
+We present spreMp4Player, an MP4 player for the Sony Spresense board.
+Video is decoded on the Spresense itself by MP4DEC, a decoder written
+from scratch for this work, and displayed on a B-Stem 4CM01 Display
+(ILI9341, 320x240). Audio is MP3, played through Sony's MP3DEC.
+The key design decision is that the decoder is not embedded in the
+player: MP4DEC is a separate file placed in `BIN/MP4DEC`, in the same
+way Sony's MP3DEC is placed in `BIN/MP3DEC` and loaded at run time.
+On real hardware, 160x90 video is displayed at 14.0 fps and 240x136
+video at 6.4-7.1 fps. The bottleneck is decoding, not drawing.
+
+## 1. Introduction
+
+Spresense has no MP4 playback facility. To play MP4 on Spresense,
+everything from reading the MP4 container to decoding the video had
+to be built from scratch. We therefore wrote both mp4Parser, which
+reads the MP4 structure, and linaH264, which decodes H.264, without
+borrowing an existing decoder.
+
+The supported video format is H.264 Constrained Baseline only.
+Main and High profiles, CABAC, and B-frames are out of scope.
+Input video is converted to Baseline beforehand with the bundled
+`makeBaselineMp4.py`. Audio is converted to MP3 (32 kHz, mono),
+the format Spresense AudioClass can output; AAC cannot be played
+as audio.
+
+## 2. Related Work
+
+Sony provides MP3DEC as a loadable decoder binary placed in `BIN/`,
+installed by an installer sketch. This work follows the same
+placement model for video. In our searches, we did not find a prior
+example of MP4 being demuxed and H.264-decoded for playback on the
+Spresense itself, nor a third-party example of a self-made decoder
+binary placed in `BIN/` and executed in this way. We do not claim
+that no such work exists; only that none was found in the range we
+searched.
+
+## 3. Design
+
+### 3.1 mp4Parser and linaH264
+
+mp4Parser reads the MP4 container structure. linaH264 decodes
+H.264 Constrained Baseline. Both were written from scratch for
+this work; no existing decoder was embedded.
+
+### 3.2 MP4DEC as a separate file
+
+Once the decoder existed, we separated it from the player instead
+of embedding it, so that it can be used in the same way as MP3.
+MP4DEC is placed in `BIN/MP4DEC`, mirroring Sony's MP3DEC in
+`BIN/MP3DEC`. The location may be microSD (`/mnt/sd0/BIN`) or
+SPI-Flash (`/mnt/spif/BIN`); it is installed once by flashing
+`mp4_dec_installer`.
+
+Because the decoder is a separate file, it can be used on its own
+without a display. The output is pictures already decoded on the
+Spresense side, not the MP4 stream itself, so the decoded pictures
+can also be fed to streaming.
+
+### 3.3 Display as BIN/ILI9341 and the ABI
+
+The display is also a separate file, `BIN/ILI9341`. Both CYD and
+Spresense use an ILI9341 panel, so the file is named ILI9341 rather
+than an abstract screen name. The player stays thin: the decoder is
+loaded from `BIN/MP4DEC` and the display from `BIN/ILI9341`, and the
+installer installs both.
 
 ![BIN/](img/bin.svg)
 
-`MP3DEC` `MP3ENC` `SRC` `WAVDEC` はSONY標準で同梱してない
+**Figure.** Contents of `BIN/`. MP4DEC and ILI9341 are this work and are installed by `mp4_dec_installer`; MP3DEC, MP3ENC, SRC (sample rate converter) and WAVDEC are Sony standard / system binaries and are not bundled.
 
-`SRC` はサンプルレートコンバーター
+The ABI is the agreement between the player and the contents of a
+BIN file: the list of functions and the shape of their arguments.
+With the same agreement on CYD and Spresense, the player stays the
+same and only the BIN contents change per board. MP4DEC has an ABI
+and ILI9341 has an ABI; the ILI9341 side covers init, panel size,
+strip drawing, fillRect, color bars, the extracting dialog, text,
+and fps display, and carries a version.
 
-`MP4DEC` と `ILI9341` がこの作品
+To write your own player against these ABIs, see the ABI manual,
+[readme.abi.en.md](readme.abi.en.md), which documents the `BIN/MP4DEC`
+and `BIN/ILI9341` function tables, argument shapes, and call order.
 
-## ABIは約束
+### 3.4 Audio extraction
 
+Figure 1 shows the overall structure, and Figure 2 shows the MP3 extraction flow.
 
-ABIはプレイヤーとBINの中身が交わす約束
+![Figure 1](img/structure.svg)
 
-関数の⼀覧と引数の形
+**Figure 1.** System structure. Video is decoded by MP4DEC into pictures for the display; audio is extracted as MP3 by the player sketch, stored in a temporary file, and played through Sony's MP3DEC.
 
-CYDとSpresenseで約束を同じにすれば
+An MP4 file contains video and audio as separate samples. Video is
+decoded into pictures by MP4DEC; audio is stored as MP3. The MP3
+is extracted not by MP4DEC but by the player sketch.
 
-プレイヤーは同じで
+![Figure 2](img/audioExtract.svg)
 
-BINの中身だけ基板ごとに替える
+**Figure 2.** MP3 extraction flow. At playback start and file switching, `setupAudio()` / `extractAudio()` receive audio samples from MP4DEC via `audioSample()`, concatenate them into a temporary file on SPI-Flash (falling back to microSD), and `startAudio()` feeds the AudioClass FIFO.
 
-MP4DECにもABIがあって
+At playback start and at file switching, the sketch's
+`setupAudio()` runs; this is the period when the display shows a
+color bar and `extracting...`. `extractAudio()` calls MP4DEC's
+entry point `audioSample()`, receives audio samples one by one,
+concatenates the MP3 data, and writes it to a temporary file,
+first `/mnt/spif/spreMp4Audio.tmp` on SPI-Flash, falling back to
+`/mnt/sd0/spreMp4Audio.tmp` on microSD only if it does not fit.
+After writing, the audio samples on the MP4DEC side are released.
+Extraction of a 15-second video took 2,089 ms on real hardware;
+the wait is only at the start.
 
-ILI9341にもABIがある
+An MP4 whose audio remains AAC stops here: AudioClass outputs only
+MP3 and WAV, so playback becomes video-only. Audio is therefore
+converted to MP3 32 kHz mono at conversion time. If the audio is
+stored as WAV, a RIFF header is prepended before writing to the
+temporary file.
 
-ILI9341側はinit、画面寸法、ストリップ描画
+After extraction, `startAudio()` reopens the temporary file and
+feeds the AudioClass FIFO in 6,144-byte chunks via
+`writeFrames()`. The FIFO is 61,440 bytes; playback starts after
+the initial fill and the consumed portion is replenished during
+playback. Decoding is done by Sony's MP3DEC in `BIN/`, searched
+on SPI-Flash first and then on microSD. If video falls behind
+audio, playback skips to a keyframe to catch up.
 
-fillRect、カラーバー、extractingダイアログ
+The sketch holds both paths, picture and sound, and runs them
+on the same clock.
 
-文字、fps表示
+## 4. Implementation
 
-versionも持ってる
+The player draws MP4DEC's pictures on the B-Stem 4CM01 Display
+(ILI9341, 320x240) and plays MP3 audio through Sony's MP3DEC.
+Pictures are fitted into 320x240 preserving aspect ratio; they
+are not stretched to 320x240.
 
-約束が合わなければ読み込まない
+Requirements and operation:
 
-## Tears of Steel 12分
+- Spresense main board with extension board, microSD card (FAT32)
+- B-Stem 4CM01 Display (ILI9341), standard SPI wiring on the
+  extension board (D13=SCK, D12=MISO, D11=MOSI, D10=CS, D9=DC,
+  D8=RESET)
+- Arduino IDE; no display library (self-made ILI9341 SPI-direct + DMA)
+- ffmpeg / ffprobe for conversion
+- Tools > Memory set to 1152 Kbyte; at 1536 Kbyte no tile remains
+  for Audio and there is no sound
 
-Tears of Steel 12分を
-320x134で再生した
-14.9 fps
+Video is prepared with `makeBaselineMp4.py`: H.264 Constrained
+Baseline video, MP3 32 kHz mono audio, 15 fps, with fade-in/out
+baked in aligned to the first and last frames. The output name
+(160 / 240 / 320) determines the width, with aspect ratio following
+the input (e.g. 160x90, 320x180 for 16:9). The MP4 is placed in the
+microSD root as `sample.mp4` or `sample.*.mp4`; other names are
+not picked up. Playback width is read from the MP4 contents, not
+from the file name.
 
-Tears of Steel
-<a href="http://mango.blender.org/" target="_blank" rel="noopener noreferrer">http://mango.blender.org/</a>
+MP4DEC and ILI9341 are installed once by flashing
+`spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` and entering `1`
+(SD Card) or `2` (SPI-Flash) on the serial monitor (115200),
+confirming `Done. verify=OK`. MP3DEC is Sony's and is not bundled;
+it is installed once with the Arduino IDE Spresense sample
+`mp3_dec_installer`. Without it, playback is video-only.
 
-Blender Foundation
-CC BY
+Playback is started by flashing `spreMp4Player/spreMp4Player.ino`. The sketch
+lists `sample.*.mp4` in the SD root and plays `sample.mp4` by
+default (or the first file if absent). During playback, serial
+keys `1`-`9` switch files and `a` toggles audio. The display
+shows frame rate and resolution at the lower left, e.g.
+`[*] 14.0 fps (160x90 => 320x180)`.
 
-# さいごに
+| File | Role |
+|---|---|
+| `spreMp4Player/spreMp4Player.ino` | Player (setup and loop only) |
+| `spreMp4Player/mp4player.hpp` | Player body |
+| `spreMp4Player/makeBaselineMp4.py` | Video conversion (Baseline + MP3, fade-in/out, CYD 8 kHz mono option) |
+| `spreMp4Player/mp4_dec_installer/mp4_dec_installer.ino` | Installs MP4DEC and ILI9341 to SD / SPI-Flash |
+| `spreMp4Player/mp4_dec_installer/mp4DecAbi.hpp` / `mp4DecLoader.hpp` | MP4DEC entry point and loader |
+| `spreMp4Player/mp4_dec_installer/ili9341Abi.hpp` / `ili9341Loader.hpp` | ILI9341 entry point and loader |
+| `spreMp4Player/mp4_dec_installer/MP4DEC.c` / `MP4DEC.h` | MP4DEC binary (text form) |
+| `spreMp4Player/mp4_dec_installer/ILI9341.c` / `ILI9341.h` | ILI9341 binary (text form, self-made SPI-direct + DMA) |
 
-SPRESENSE 4年間まじでお世話になりました
+## 5. Evaluation
 
+Measurements are from real hardware.
+
+| Video size | Displayed frame rate |
+|---|---|
+| 160x90 | 14.0 fps |
+| 240x136 | 6.4-7.1 fps |
+
+Audio extraction for a 15-second video took 2,089 ms. The
+bottleneck is decoding rather than drawing. Playable width is
+about 320 at most; 640 and above cannot be played due to
+insufficient memory.
+
+A demonstration video is available (Figure 3):
+<a href="https://vimeo.com/1256965043" target="_blank" rel="noopener noreferrer"><img src="img/videoThumb.svg" alt="Figure 3"></a>
+
+**Figure 3.** Demonstration video (click to play on Vimeo): "Thank you, Spresense", 2026.
+
+160
+
+<a href="https://vimeo.com/1257340803" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797076-8f98f3ae5abc76880b6c751d35dd50ed49b2695537d9162d6d94f632193ba90c-d_640x360?region=us" alt="160"></a>
+
+240
+
+<a href="https://vimeo.com/1257340801" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797232-d188644edcafd7a2002bec74075f1e5e5c54385b44dc8c6ab25326c71c1864e8-d_640x360?region=us" alt="240"></a>
+
+320
+
+<a href="https://vimeo.com/1257340804" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797206-fcd7d7d0e813248b1997d44672642d59bf7134a4009de46d2c1ee4486fa28af6-d_640x360?region=us" alt="320"></a>
+
+320(Bad Apple)
+
+<a href="https://vimeo.com/1257340841" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797290-5fc2459520e0f200553bd3376e6a959b30ff9d9b222d3d8e1a504a539b9fb521-d_640x360?region=us" alt="320(Bad Apple)"></a>
+
+320(映画トレーラー風）
+
+<a href="https://vimeo.com/1257340802" target="_blank" rel="noopener noreferrer"><img src="https://i.vimeocdn.com/video/2240797321-bd83806fff0ebd5ea530f6d74dc210fb4a113eb4e9b1e59eaff9e6bf9f943963-d_640x360?region=us" alt="320(映画トレーラー風）"></a>
+
+## 6. Limitations
+
+- H.264 Constrained Baseline only; Main/High profiles, CABAC,
+  and B-frames are not supported.
+- Audio must be MP3 (32 kHz mono) or WAV; AAC audio results in
+  video-only playback.
+- Playable width is about 320 at most; 640 and above exceed
+  available memory.
+- Frame rate decreases with size: 14.0 fps at 160x90,
+  6.4-7.1 fps at 240x136, limited by decoding.
+- MP3DEC is Sony's decoder and is not bundled.
+- The MP4DEC source code is not published; it will remain
+  unpublished until Sony asks for it.
+
+## 7. Conclusion
+
+We built MP4 playback on Spresense from scratch: an MP4 parser
+and an H.264 Constrained Baseline decoder, packaged as MP4DEC,
+a standalone decoder file placed in `BIN/MP4DEC` in the same way
+as Sony's MP3DEC. Combined with MP3 extraction in the player
+sketch and playback through MP3DEC, this achieves synchronized
+video and audio on real hardware, at 14.0 fps for 160x90 and
+6.4-7.1 fps for 240x136. Because the decoder is a separate file
+that outputs decoded pictures, it can be used without a display
+and can feed streaming. Thank you for four years, Spresense.
