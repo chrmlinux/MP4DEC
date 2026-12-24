@@ -202,19 +202,21 @@ fail:
 static bool mp4DecLoadAny(const Mp4DecHost* host, Mp4DecLoaded* out) {
   Mp4DecLoaded first;
   if (mp4DecLoad("/mnt/spif/BIN/MP4DEC", host, &first) &&
-      first.version >= 2) { *out = first; return true; }
+      first.version >= 4) { *out = first; return true; }
   char firstErr[160];
   if (first.api)
-    snprintf(firstErr, sizeof(firstErr), "%s old ABI v%u",
+    snprintf(firstErr, sizeof(firstErr),
+             "%s old ABI v%u (need v4, run mp4_dec_installer)",
              first.path, (unsigned)first.version);
   else
     snprintf(firstErr, sizeof(firstErr), "%s", first.error);
   if (first.base) free(first.base);
   if (mp4DecLoad("/mnt/sd0/BIN/MP4DEC", host, out) &&
-      out->version >= 2) return true;
+      out->version >= 4) return true;
   char secondErr[160];
   if (out->api)
-    snprintf(secondErr, sizeof(secondErr), "%s old ABI v%u",
+    snprintf(secondErr, sizeof(secondErr),
+             "%s old ABI v%u (need v4, run mp4_dec_installer)",
              out->path, (unsigned)out->version);
   else
     snprintf(secondErr, sizeof(secondErr), "%s", out->error);

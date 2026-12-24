@@ -451,6 +451,9 @@ static uint32_t audioExtractBytes = 0, audioExtractMs = 0;
 static bool audioCacheReady = false, audioCacheHit = false;
 static uint32_t audioCacheBytes = 0;
 static uint32_t playBaseMs = 0, playBaseFrame = 0;
+static uint32_t nextDisplayMs = 0;
+static int displayStride = 1;
+static uint32_t emaDecMs = 0, emaDrawMs = 0;
 static volatile bool audioAttention = false;
 static volatile int audioAttentionCode = 0;
 static volatile int audioAttentionSub = 0;
@@ -563,6 +566,7 @@ static int jobX = 0, jobY = 0, jobW = 0, jobH = 0;
 static int jobLabelW = 0, jobLabelH = 0;
 static int jobSrcW = 0, jobSrcH = 0;
 static int jobBarW = 0;
+static bool jobOverlayComposited = false;
 static bool jobBarForce = false;
 static int lastGeomX = -1, lastGeomY = -1, lastGeomW = -1, lastGeomH = -1;
 
@@ -632,11 +636,14 @@ static const uint8_t* overlayGlyph(char c) {
   }
 }
 static int overlaySpinIndex = 0;
-static void compositeOverlayStrip(uint16_t* buf, int stripY, int rows,
+static void compositeOverlayStrip(uint16_t* buf, int stripX, int stripY,
+                                  int stripW, int rows, int outW, int outH,
                                   bool littleEndian) {
   auto put = [&](int x, int y, uint16_t color) {
-    if (x < 0 || x >= 320 || y < stripY || y >= stripY + rows) return;
-    buf[(y - stripY) * 320 + x] = littleEndian ? color : swap16(color);
+    if (x < stripX || x >= stripX + stripW || y < stripY ||
+        y >= stripY + rows) return;
+    buf[(y - stripY) * stripW + (x - stripX)] =
+        littleEndian ? color : swap16(color);
   };
   if (stripY < 4) {
     int barW = playBarWidth();
@@ -650,8 +657,8 @@ static void compositeOverlayStrip(uint16_t* buf, int stripY, int rows,
   char text[48];
   int n = snprintf(text, sizeof(text), "[%c] %2d.%d fps (%dx%d => %dx%d)",
                    spinChars[overlaySpinIndex & 3], fps10 / 10, fps10 % 10,
-                   (int)dinfo.width, (int)dinfo.height, 320, 240);
-  if (stripY <= 230) overlaySpinIndex++;
+                   (int)dinfo.width, (int)dinfo.height, outW, outH);
+  if (stripY <= 230 && 230 < stripY + rows) overlaySpinIndex++;
   if (n < 0) n = 0;
   if (n > 36) n = 36;
   for (int i = n; i < 36; i++) text[i] = ' ';
@@ -687,6 +694,7 @@ static void* drawWorker(void*) {
     int labelW = jobLabelW, labelH = jobLabelH;
     int srcW = jobSrcW, srcH = jobSrcH;
     int barW = jobBarW; bool barForce = jobBarForce;
+    bool overlayComposited = jobOverlayComposited;
     pthread_mutex_unlock(&drawMutex);
     {
       ili9341->beginFrame(x, y, w, h);
@@ -706,8 +714,10 @@ static void* drawWorker(void*) {
       if (busy) ili9341->waitDma();
       ili9341->endFrame();
     }
-    maybeDrawFps(srcW, srcH, labelW, labelH, barForce);
-    drawPlayBar(barW, barForce);
+    if (!overlayComposited) {
+      maybeDrawFps(srcW, srcH, labelW, labelH, barForce);
+      drawPlayBar(barW, barForce);
+    }
     pthread_mutex_lock(&drawMutex);
     drawState = 2;
     pthread_cond_broadcast(&drawCond);
@@ -759,13 +769,15 @@ static void waitDrawIdle() {
   pthread_mutex_unlock(&drawMutex);
 }
 static void startDrawJob(int x, int y, int w, int h,
-                         int labelW, int labelH, bool barForce) {
+                         int labelW, int labelH, bool barForce,
+                         bool overlayComposited = false) {
   pthread_mutex_lock(&drawMutex);
   jobX = x; jobY = y; jobW = w; jobH = h;
   jobLabelW = labelW; jobLabelH = labelH;
   jobSrcW = (int)dinfo.width; jobSrcH = (int)dinfo.height;
   jobBarW = playBarWidth();
   jobBarForce = barForce;
+  jobOverlayComposited = overlayComposited;
   drawState = 1;
   pthread_cond_signal(&drawCond);
   pthread_mutex_unlock(&drawMutex);
@@ -799,11 +811,16 @@ static void drawCurrentLcd() {
       ensureDrawThread(w * drawH)) {
 
     waitDrawIdle();
+    bool overlayComposited = y < 4 || y + drawH > 230;
     for (int yy = 0; yy < drawH; yy += 12) {
       int rows = drawH - yy < 12 ? drawH - yy : 12;
       api->convertScaledRows(decoder, yy, rows, w, div, backBuf + yy * w);
+      if (overlayComposited)
+        compositeOverlayStrip(backBuf + yy * w, x, y + yy, w, rows, w, h,
+                              true);
     }
-    startDrawJob(x, y, w, drawH, w, h, geomChanged || y == 0);
+    startDrawJob(x, y, w, drawH, w, h, geomChanged || y == 0,
+                 overlayComposited);
     return;
   }
   waitDrawIdle();
@@ -845,8 +862,9 @@ static void drawCurrentLcd() {
     for (int yy = 0; yy < drawH; yy += 12) {
       int rows = drawH - yy < 12 ? drawH - yy : 12;
       convertRows(yy, rows, w, stripBuf[cur]);
-      if (fullScreen)
-        compositeOverlayStrip(stripBuf[cur], yy, rows, useDma);
+      if (fullScreen || y < 4 || y + drawH > 230)
+        compositeOverlayStrip(stripBuf[cur], x, y + yy, w, rows, w, h,
+                              useDma);
       pushStrip(rows);
     }
   } else {
@@ -876,6 +894,9 @@ static void drawCurrentLcd() {
           prevSy = sy;
         }
       }
+      if (y < 4 || y + drawH > 230)
+        compositeOverlayStrip(stripBuf[cur], x, y + yy, w, rows, w, h,
+                              useDma);
       pushStrip(rows);
       yy += rows;
     }
@@ -883,7 +904,7 @@ static void drawCurrentLcd() {
   if (dmaBusy && !ili9341->waitDma())
     DBGLN("lcd dma timeout, polling fallback");
   ili9341->endFrame();
-  if (!fullScreen) {
+  if (!fullScreen && !(y < 4 || y + drawH > 230)) {
     maybeDrawFps((int)dinfo.width, (int)dinfo.height, w, h, geomChanged);
     drawPlayBar(playBarWidth(), geomChanged);
   }
@@ -912,25 +933,17 @@ static void loopVideo() {
   uint32_t now = millis();
   if (!playBaseMs) { playBaseMs = now; playBaseFrame = dinfo.frameIndex; }
   uint32_t fps100 = dinfo.fps100 ? dinfo.fps100 : 1500;
+  uint32_t intervalMs = 100000 / fps100;
+  if (!intervalMs) intervalMs = 66;
+  if (nextDisplayMs && (int32_t)(now - nextDisplayMs) < 0 && haveFrame)
+    return;
   uint32_t target = playBaseFrame +
       (uint32_t)((uint64_t)(now - playBaseMs) * fps100 / 100000);
-  if (dinfo.frameIndex > target && haveFrame) return;
-
   lastBehind = (int32_t)target - (int32_t)dinfo.frameIndex;
-  if (audioOk && audioOn && !audioStopped && lastBehind >= 8 &&
-      target < dinfo.sampleCount &&
-      api->seekKeyframeAtOrBefore(decoder, target)) {
-    refreshInfo();
-    syncSkipCount++;
-    DBG("sync skip to keyframe %u (target %u behind %d)\n",
-                  (unsigned)dinfo.frameIndex, (unsigned)target,
-                  (int)lastBehind);
-    lastBehind = (int32_t)target - (int32_t)dinfo.frameIndex;
-  }
   uint32_t t0 = millis();
   int decoded = 0;
   bool wrapped = false;
-  while (dinfo.frameIndex <= target && decoded < 1) {
+  while (decoded < displayStride) {
     int hw = 0, hh = 0;
     uint32_t beforeIdx = dinfo.frameIndex;
     bool decOk = api->decodeNext(decoder, &hw, &hh);
@@ -965,6 +978,25 @@ static void loopVideo() {
     noteDisplayed();
   }
   lastDrawMs = millis() - t0;
+  {
+    uint32_t decPer = decoded ? lastDecMs / (uint32_t)decoded : lastDecMs;
+    emaDecMs = emaDecMs ? (emaDecMs * 3 + decPer) / 4 : decPer;
+    emaDrawMs = emaDrawMs ? (emaDrawMs * 3 + lastDrawMs) / 4 : lastDrawMs;
+    int want = displayStride;
+    if (emaDecMs + emaDrawMs > intervalMs) want = 2;
+    else if (emaDecMs + emaDrawMs < intervalMs * 4 / 5) want = 1;
+    if (want != displayStride) {
+      Serial.printf("display stride %d->%d dec=%ums draw=%ums interval=%ums\n",
+                    displayStride, want, (unsigned)emaDecMs,
+                    (unsigned)emaDrawMs, (unsigned)intervalMs);
+      displayStride = want;
+    }
+    uint32_t due = nextDisplayMs ? nextDisplayMs : now;
+    nextDisplayMs = due + intervalMs * (uint32_t)displayStride;
+    uint32_t after = millis();
+    if ((int32_t)(after - nextDisplayMs) > (int32_t)intervalMs)
+      nextDisplayMs = after;
+  }
   if (dinfo.decodedCount <= 1)
     DBG("first frame drawn dec=%ums draw=%ums\n",
                   (unsigned)lastDecMs, (unsigned)lastDrawMs);
@@ -1461,6 +1493,37 @@ static bool startAudio() {
   audioNextRecoverMs = 0;
   return startAudioAt(0);
 }
+static bool resumeAudioAtVideo() {
+  audioRecoverCount = 0;
+  audioNextRecoverMs = 0;
+  uint32_t fileSize = audioFileSize ? audioFileSize : audioExtractBytes;
+  uint32_t resume = 0;
+  if (fileSize && dinfo.sampleCount)
+    resume = (uint32_t)((uint64_t)fileSize * dinfo.frameIndex /
+                        dinfo.sampleCount);
+  if (dinfo.audioCodec == 3 && dinfo.audioRate && dinfo.audioChannels) {
+    uint32_t frameBytes = dinfo.audioChannels * 2;
+    resume -= resume % frameBytes;
+  } else if (resume && resume < fileSize) {
+    FILE* f = fopen(audioTmpPath, "rb");
+    if (f) {
+      fseek(f, (long)resume, SEEK_SET);
+      uint8_t b[4096];
+      int got = (int)fread(b, 1, sizeof(b), f);
+      fclose(f);
+      for (int i = 0; i + 1 < got; i++) {
+        if (b[i] == 0xFF && (b[i + 1] & 0xE6) == 0xE2) {
+          resume += (uint32_t)i;
+          break;
+        }
+      }
+    }
+  }
+  Serial.printf("audio resume frame=%u/%u pos=%u/%u\n",
+                (unsigned)dinfo.frameIndex, (unsigned)dinfo.sampleCount,
+                (unsigned)resume, (unsigned)fileSize);
+  return startAudioAt(resume);
+}
 
 static bool recoverAudio(const char* reason) {
   if (!audioOk || !audioOn || audioFailed || !audio) return false;
@@ -1810,6 +1873,7 @@ static bool openSelectedFile(bool showBar) {
 
   free(backBuf); backBuf = nullptr; backBufCap = 0;
   decoderReady = false; haveFrame = false; playBaseMs = 0;
+  nextDisplayMs = 0; displayStride = 1; emaDecMs = 0; emaDrawMs = 0;
   dispCount = 0; dispStartMs = 0;
   fps10 = 0; fpsWindowStart = 0; fpsWindowCount = 0; fpsUpdated = false;
   syncSkipCount = 0; audioFeedCount = 0; lastBehind = 0;
@@ -1995,7 +2059,7 @@ static void pollSerial() {
       audioOn = !audioOn;
       Serial.printf("audio=%d\n", audioOn ? 1 : 0);
       if (!audioOn && audioOk && audio) stopAudioNow();
-      if (audioOn && audioOk) startAudio();
+      if (audioOn && audioOk) resumeAudioAtVideo();
       else if (audioOn) openSelectedFile(true);
     } else if (c >= '1' && c <= '9') {
 

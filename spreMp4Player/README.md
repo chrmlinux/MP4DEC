@@ -1,4 +1,4 @@
-# spreMp4Player ver103
+# spreMp4Player ver109
 
 Spresenseでmp4を再生する。映像は自作デコーダー `MP4DEC` で
 Spresense側でデコードし、画面ドライバ `ILI9341` で
@@ -48,8 +48,13 @@ SPI-Flash (`/mnt/spif/BIN`) でもよい。
 - `MP4DEC` と `ILI9341`: `mp4_dec_installer/mp4_dec_installer.ino` を
   焼き、シリアルモニタ (115200) で `1` (SD Card) か `2` (SPI-Flash) を
   入力し、`MP4DEC` と `ILI9341` の両方で `Done. verify=OK` を確認する。
-  ver103では `MP4DEC` と `ILI9341` は変わっていないので、
-  installerの焼き直しは不要である。ver100で入れたものがそのまま使える。
+  ver109では `MP4DEC` が変わっている (ABI v4) ので、installerを
+  焼き直して `MP4DEC` を入れ直すこと。`ILI9341` は変わっていない。
+  古い `MP4DEC` (ABI v3以下) のままだと、プレイヤーは起動時に
+  `MP4DEC load failed: ... old ABI v3 (need v4, run mp4_dec_installer)`
+  と出して止まる。その場合は上のinstaller手順で入れ直すこと。
+  SPI-FlashとmicroSDの両方に古いものが残っている場合は、
+  どちらかへ入れ直せば新しい方を読む。
 - `MP3DEC` (Sony製、同梱していない): Arduino IDEのSpresenseサンプル
   `mp3_dec_installer` を1回焼いて、SPI-FlashかmicroSDへ入れておく。
   無いと映像だけになる。
@@ -57,8 +62,11 @@ SPI-Flash (`/mnt/spif/BIN`) でもよい。
 ## 再生する
 
 1. `spreMp4Player.ino` を焼く。
-2. シリアルモニタ (115200) で `spreMp4Player ver103 ...` と
-   `ILI9341 loaded .../BIN/ILI9341 ...` を確認する。
+2. シリアルモニタ (115200) で `spreMp4Player ver109 ...` と
+   `ILI9341 loaded .../BIN/ILI9341 ...` と
+   `MP4DEC loaded .../BIN/MP4DEC abi=4 ...` を確認する。
+   `abi=4` でない、または `MP4DEC load failed: ... old ABI ...` と
+   出たら、`BIN/MP4DEC` が古い。上のinstaller手順で入れ直すこと。
    `ILI9341 load failed: ...` と出たら、`BIN/ILI9341` が入っていない。
    上のinstaller手順で入れること。
 3. SDルートの `sample.*.mp4` を一覧表示し、既定で `sample.mp4`
@@ -74,9 +82,9 @@ SPI-Flash (`/mnt/spif/BIN`) でもよい。
 6. 画面最上部4行に再生バーが出る。緑の長さが動画全体に対する
    現在位置である。320x240の動画は320x240全画面で出し、
    再生バーとfps表示は絵へ重ねる。他の大きさは比率を保って
-   再生バーの下へ収める。12分の動画も最後まで再生できる
-   (ver89まではサンプル表の上限8192で、音が約4分55秒、
-   映像が約9分6秒で切れていた)。
+   再生バーの下へ収める。69分30秒の動画 (映像62,553フレーム、
+   音声115,842フレーム) も再生できる。サンプル表は全部を
+   メモリへ載せず、必要な分だけファイルから読む。
 
 `1`〜`9` を入力すると再生を直ぐ止め、カラーバーとファイル名・
 抽出バーが出てから切り替える。短い動画や音声キャッシュ再利用でも

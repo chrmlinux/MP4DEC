@@ -2,7 +2,7 @@
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("spreMp4Player ver103 lcd+audio only lcd=BIN/ILI9341(selfMadeSpiDirect60MHzDmaProgressivePanel99.9Hz) decoder=BIN/MP4DEC fast=hiddenPLT,nalDirect,bitInline rgb565BE full320x240 fps=lcd+serial audio=MP3/WAV dsp=spif/sd0 fifo=61440 preload=fill feed=topup audioTmp=spifCache extract=colorbars+dialogBarMin500ms bar=playTopOverlay audioRecover=1 key=immediateStop sync=keyframe mem1152KB");
+  Serial.println("spreMp4Player ver109 lcd+audio only lcd=BIN/ILI9341(selfMadeSpiDirect60MHzDmaProgressivePanel99.9Hz) decoder=BIN/MP4DEC fast=hiddenPLT,nalDirect,bitInline rgb565BE full320x240 fps=lcd+serial audio=MP3/WAV dsp=spif/sd0 fifo=61440 preload=fill feed=topup audioTmp=spifCache extract=colorbars+dialogBarMin500ms bar=playTopOverlay audioRecover=1 key=immediateStop sync=keyframe mem1152KB");
   DBGLN("decoder=BIN/MP4DEC (linaMp4Decoder self-made) on Spresense");
   uint32_t bootT0 = millis();
   if (!SD.begin()) { Serial.println("SD error"); return; }
@@ -51,8 +51,9 @@ void setup() {
     return;
   }
   api = mp4dec.api;
-  DBG("MP4DEC loaded %s reloc=%u init=%u heap free=%u\n",
-                mp4dec.path, (unsigned)mp4dec.relocCount,
+  Serial.printf("MP4DEC loaded %s abi=%u reloc=%u init=%u heap free=%u\n",
+                mp4dec.path, (unsigned)mp4dec.version,
+                (unsigned)mp4dec.relocCount,
                 (unsigned)mp4dec.initCount,
                 (unsigned)mallinfo().fordblks);
   uint32_t collectT0 = millis();

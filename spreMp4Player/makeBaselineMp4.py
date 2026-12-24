@@ -188,7 +188,7 @@ def main(argv):
         *audioArgs,
         "-metadata:s:v:0", "rotate=0",
         "-movflags", "+faststart",
-        "-f", "mp4", dst,
+        "-f", "mov" if cyd and audio is not None else "mp4", dst,
     ]
     print(" ".join(cmd))
     r = subprocess.run(cmd)
