@@ -2,7 +2,7 @@
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("spreMp4Player ver109 lcd+audio only lcd=BIN/ILI9341(selfMadeSpiDirect60MHzDmaProgressivePanel99.9Hz) decoder=BIN/MP4DEC fast=hiddenPLT,nalDirect,bitInline rgb565BE full320x240 fps=lcd+serial audio=MP3/WAV dsp=spif/sd0 fifo=61440 preload=fill feed=topup audioTmp=spifCache extract=colorbars+dialogBarMin500ms bar=playTopOverlay audioRecover=1 key=immediateStop sync=keyframe mem1152KB");
+  Serial.println("spreMp4Player ver110 lcd+audio only lcd=BIN/ILI9341(selfMadeSpiDirect60MHzDmaProgressivePanel99.9Hz) decoder=BIN/MP4DEC fast=hiddenPLT,nalDirect,bitInline rgb565BE full320x240 fps=lcd+serial audio=MP3/WAV dsp=spif/sd0 fifo=61440 preload=fill feed=topup audioTmp=spifCache extract=colorbars+dialogBarMin500ms bar=playTopOverlay audioRecover=1 key=immediateStop sync=keyframe mem1152KB");
   DBGLN("decoder=BIN/MP4DEC (linaMp4Decoder self-made) on Spresense");
   uint32_t bootT0 = millis();
   if (!SD.begin()) { Serial.println("SD error"); return; }

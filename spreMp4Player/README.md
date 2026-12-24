@@ -1,4 +1,4 @@
-# spreMp4Player ver109
+# spreMp4Player ver110
 
 Spresenseでmp4を再生する。映像は自作デコーダー `MP4DEC` で
 Spresense側でデコードし、画面ドライバ `ILI9341` で
@@ -48,7 +48,7 @@ SPI-Flash (`/mnt/spif/BIN`) でもよい。
 - `MP4DEC` と `ILI9341`: `mp4_dec_installer/mp4_dec_installer.ino` を
   焼き、シリアルモニタ (115200) で `1` (SD Card) か `2` (SPI-Flash) を
   入力し、`MP4DEC` と `ILI9341` の両方で `Done. verify=OK` を確認する。
-  ver109では `MP4DEC` が変わっている (ABI v4) ので、installerを
+  ver110では `MP4DEC` が変わっている (ABI v4) ので、installerを
   焼き直して `MP4DEC` を入れ直すこと。`ILI9341` は変わっていない。
   古い `MP4DEC` (ABI v3以下) のままだと、プレイヤーは起動時に
   `MP4DEC load failed: ... old ABI v3 (need v4, run mp4_dec_installer)`
@@ -62,7 +62,7 @@ SPI-Flash (`/mnt/spif/BIN`) でもよい。
 ## 再生する
 
 1. `spreMp4Player.ino` を焼く。
-2. シリアルモニタ (115200) で `spreMp4Player ver109 ...` と
+2. シリアルモニタ (115200) で `spreMp4Player ver110 ...` と
    `ILI9341 loaded .../BIN/ILI9341 ...` と
    `MP4DEC loaded .../BIN/MP4DEC abi=4 ...` を確認する。
    `abi=4` でない、または `MP4DEC load failed: ... old ABI ...` と

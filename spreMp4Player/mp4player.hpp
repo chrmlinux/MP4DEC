@@ -466,6 +466,7 @@ static const uint32_t AUDIO_CHUNK_BYTES = 6144;
 static uint32_t audioFifoBytes = AUDIO_FIFO_BYTES;
 static uint32_t audioBytesPerSec = 8000;
 static uint32_t audioSuppliedBytes = 0, audioStartMs = 0;
+static uint32_t audioResumeMs = 0;
 static uint32_t audioDurMs = 0, syncSkipCount = 0;
 
 static uint8_t audioPend[6144];
@@ -937,6 +938,12 @@ static void loopVideo() {
   if (!intervalMs) intervalMs = 66;
   if (nextDisplayMs && (int32_t)(now - nextDisplayMs) < 0 && haveFrame)
     return;
+  if (audioOk && audioOn && audioPlaying && audioStartMs && haveFrame) {
+    uint32_t audioMs = audioResumeMs + (now - audioStartMs);
+    uint32_t videoMs = (uint32_t)((uint64_t)dinfo.frameIndex * 100000 /
+                                  fps100);
+    if (videoMs > audioMs + intervalMs) return;
+  }
   uint32_t target = playBaseFrame +
       (uint32_t)((uint64_t)(now - playBaseMs) * fps100 / 100000);
   lastBehind = (int32_t)target - (int32_t)dinfo.frameIndex;
@@ -1478,6 +1485,7 @@ static bool startAudioAt(uint32_t resumePos) {
   }
   audioPlaying = true;
   if (!resumePos) { playBaseMs = millis(); playBaseFrame = dinfo.frameIndex; }
+  audioResumeMs = audioBytesPerSec ? (uint32_t)((uint64_t)resumePos * 1000 / audioBytesPerSec) : 0;
   audioStartMs = millis(); lastAudioMs = millis();
   audioLastFeedMs = millis();
   DBG("audio start codec=%d rate=%u ch=%u file=%u fifo=%u preload=%u feed=%ums eof=%d pos=%u\n",
