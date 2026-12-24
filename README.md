@@ -1,8 +1,8 @@
+[English](README.en.md)
+
 ![ありがとう Spresense](img/videoThumb.svg)
 
 # spreMp4Player
-
-[English](README.en.md)
 
 ## 最後の最後のご奉公
 
